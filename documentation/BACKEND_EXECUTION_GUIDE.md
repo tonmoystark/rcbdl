@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Phase 4 complete; domain modules pending  
+**Prerequisite Status:** Module A complete; remaining domain modules pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -115,13 +115,13 @@ Validation must occur before touching Prisma.
 
 ### Module A — Library Settings
 
-- [ ] `GET /api/settings`
-- [ ] `PATCH /api/settings`
-- [ ] Validate positive/safe bounds, for example:
+- [x] `GET /api/settings`
+- [x] `PATCH /api/settings`
+- [x] Validate positive/safe bounds, for example:
   - `maxLoanDays`: 1–60
   - `finePerDay`: 0–1000
-- [ ] Audit `SETTINGS_UPDATE`.
-- [ ] Enforce ADMIN-only update and ADMIN/EMPLOYEE read.
+- [x] Audit `SETTINGS_UPDATE`.
+- [x] Enforce ADMIN-only update and ADMIN/EMPLOYEE read.
 
 ### Module B — Books & Copies
 

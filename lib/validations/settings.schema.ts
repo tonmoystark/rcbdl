@@ -9,3 +9,8 @@ export const librarySettingsSchema = z.object({
   maxExtensions: z.number().int().nonnegative(),
   extensionDays: z.number().int().positive(),
 });
+
+export const updateLibrarySettingsSchema = librarySettingsSchema.partial().refine(
+  (settings) => Object.keys(settings).length > 0,
+  { message: "At least one setting must be provided" },
+);
