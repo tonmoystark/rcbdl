@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Module C complete; remaining domain modules pending  
+**Prerequisite Status:** Module D complete; remaining domain modules pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -174,13 +174,13 @@ Implement the student request check order exactly:
 
 Endpoints:
 
-- [ ] `POST /api/requests`
-- [ ] `GET /api/requests/my`
-- [ ] `POST /api/requests/:id/cancel`
-- [ ] `GET /api/requests`
-- [ ] `POST /api/requests/:id/approve`
-- [ ] `POST /api/requests/:id/reject`
-- [ ] `POST /api/requests/:id/fulfill` (optional if approval and fulfillment are merged)
+- [x] `POST /api/requests`
+- [x] `GET /api/requests/my`
+- [x] `POST /api/requests/:id/cancel`
+- [x] `GET /api/requests`
+- [x] `POST /api/requests/:id/approve`
+- [x] `POST /api/requests/:id/reject`
+- [x] `POST /api/requests/:id/fulfill`
 
 Approval must:
 
