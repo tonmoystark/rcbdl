@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Phase 3 complete; shared validation pending  
+**Prerequisite Status:** Phase 4 complete; domain modules pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -96,16 +96,16 @@ Every mutation must authenticate, enforce role/ownership, validate Zod input, en
 
 ### Phase 4: Shared Validation Schemas (`src/lib/validations/`)
 
-- [ ] `book.schema.ts` — Create/update book, copy, cover upload, and book filters.
-- [ ] `user.schema.ts` — Student/employee creation and profile edits.
-- [ ] `request.schema.ts` — Request creation, approval, rejection, and cancellation.
-- [ ] `loan.schema.ts` — Return, extension, force-return, and lost-loan payloads.
-- [ ] `fine.schema.ts` — Payment and waiver payloads.
-- [ ] `promotion.schema.ts` — Preview and execute payloads.
-- [ ] `purge.schema.ts` — Dry run and typed confirmation.
-- [ ] `settings.schema.ts` — Validated library settings.
-- [ ] `notification.schema.ts` — Notification filters/read operations.
-- [ ] `dashboard.schema.ts` — Date-range and analytics filters.
+- [x] `book.schema.ts` — Create/update book, copy, cover upload, and book filters.
+- [x] `user.schema.ts` — Student/employee creation and profile edits.
+- [x] `request.schema.ts` — Request creation, approval, rejection, and cancellation.
+- [x] `loan.schema.ts` — Return, extension, force-return, and lost-loan payloads.
+- [x] `fine.schema.ts` — Payment and waiver payloads.
+- [x] `promotion.schema.ts` — Preview and execute payloads.
+- [x] `purge.schema.ts` — Dry run and typed confirmation.
+- [x] `settings.schema.ts` — Validated library settings.
+- [x] `notification.schema.ts` — Notification filters/read operations.
+- [x] `dashboard.schema.ts` — Date-range and analytics filters.
 
 Validation must occur before touching Prisma.
 
