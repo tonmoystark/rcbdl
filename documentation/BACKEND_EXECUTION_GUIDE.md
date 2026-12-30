@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Phase 1 complete; core infrastructure pending  
+**Prerequisite Status:** Phase 2 complete; Better-Auth configuration pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -69,16 +69,16 @@ NEXT_PUBLIC_APP_URL=https://library.example.com
 
 Create these files/modules before touching feature endpoints:
 
-- [ ] **Environment module** — Validate server-only configuration.
-- [ ] **Auth guard** — `requireRole(...roles)`, session lookup, role enforcement, and ownership checks.
-- [ ] **API error helpers** — Standard typed error shape:
+- [x] **Environment module** — Validate server-only configuration.
+- [x] **Auth guard** — `requireRole(...roles)`, session lookup, role enforcement, and ownership checks.
+- [x] **API error helpers** — Standard typed error shape:
   - `{ error: string, code: "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "VALIDATION_ERROR" | "POLICY_VIOLATION" }`
-- [ ] **Zod utilities** — Reusable schemas for cuid IDs, pagination, dates, and common payload fields.
-- [ ] **Audit helper** — `logAudit(actorId, action, entityType, entityId, metadata?)`; audit writes must be immutable.
-- [ ] **Notification helper** — `notify(userId, type, title, message, { email? })`; in-app notification is always required.
-- [ ] **Email helper** — Nodemailer/Gmail singleton and templates for credentials, reset, decisions, reminders, fines, suspension, promotion, and announcements.
-- [ ] **Cloudinary helper** — Secure upload configuration and folder handling.
-- [ ] **Prisma helpers** — Pagination, settings retrieval, active-loan checks, unpaid-fine checks, and transaction-safe writes.
+- [x] **Zod utilities** — Reusable schemas for cuid IDs, pagination, dates, and common payload fields.
+- [x] **Audit helper** — `logAudit(actorId, action, entityType, entityId, metadata?)`; audit writes must be immutable.
+- [x] **Notification helper** — `notify(userId, type, title, message, { email? })`; in-app notification is always required.
+- [x] **Email helper** — Nodemailer/Gmail singleton and templates for credentials, reset, decisions, reminders, fines, suspension, promotion, and announcements.
+- [x] **Cloudinary helper** — Secure upload configuration and folder handling.
+- [x] **Prisma helpers** — Pagination, settings retrieval, active-loan checks, unpaid-fine checks, and transaction-safe writes.
 
 Every mutation must authenticate, enforce role/ownership, validate Zod input, enforce policy, and return a typed error.
 
