@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Module J complete; remaining domain modules pending  
+**Prerequisite Status:** Module K complete; remaining domain modules pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -296,14 +296,15 @@ Supported types:
 
 ### Module K — Dashboard Analytics
 
-- [ ] `GET /api/admin/dashboard/summary`
-- [ ] `GET /api/admin/dashboard/year-wise`
-- [ ] `GET /api/admin/dashboard/category-wise`
-- [ ] `GET /api/admin/dashboard/top-books`
-- [ ] `GET /api/admin/dashboard/fines`
-- [ ] `GET /api/admin/dashboard/overdue-list`
-- [ ] Implement employee-limited pending requests, overdue list, and today's returns.
-- [ ] Keep analytics read-only and bounded by validated filters.
+- [x] `GET /api/admin/dashboard/summary`
+- [x] `GET /api/admin/dashboard/year-wise`
+- [x] `GET /api/admin/dashboard/category-wise`
+- [x] `GET /api/admin/dashboard/top-books`
+- [x] `GET /api/admin/dashboard/fines`
+- [x] `GET /api/admin/dashboard/overdue-list`
+- [x] `GET /api/admin/dashboard/employee`
+- [x] Implement employee-limited pending requests, overdue list, and today's returns.
+- [x] Keep analytics read-only and bounded by validated filters.
 
 ### Module L — Cron Jobs
 
