@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Module A complete; remaining domain modules pending  
+**Prerequisite Status:** Module B complete; remaining domain modules pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -125,22 +125,22 @@ Validation must occur before touching Prisma.
 
 ### Module B — Books & Copies
 
-- [ ] `GET /api/books`
-- [ ] `GET /api/books/:id`
-- [ ] `POST /api/books`
-- [ ] `PATCH /api/books/:id`
-- [ ] `DELETE /api/books/:id`
-- [ ] `POST /api/books/:id/copies`
-- [ ] `DELETE /api/books/:id/copies/:copyId`
-- [ ] `POST /api/upload/cover`
-- [ ] Validate title, author, ISBN, `allowedYears`, and cover URL.
-- [ ] Students receive only books where `allowedYears` includes their academic year.
-- [ ] Recompute `Book.totalCopies` in the same transaction as copy create/delete.
-- [ ] Block book deletion when active/overdue loans exist.
-- [ ] Block copy deletion when status is `ISSUED` or `RESERVED`.
-- [ ] Restrict cover uploads to `image/*`, maximum 2MB.
-- [ ] Store Cloudinary `secure_url`.
-- [ ] Audit book/copy mutations.
+- [x] `GET /api/books`
+- [x] `GET /api/books/:id`
+- [x] `POST /api/books`
+- [x] `PATCH /api/books/:id`
+- [x] `DELETE /api/books/:id`
+- [x] `POST /api/books/:id/copies`
+- [x] `DELETE /api/books/:id/copies/:copyId`
+- [x] `POST /api/upload/cover`
+- [x] Validate title, author, ISBN, `allowedYears`, and cover URL.
+- [x] Students receive only books where `allowedYears` includes their academic year.
+- [x] Recompute `Book.totalCopies` in the same transaction as copy create/delete.
+- [x] Block book deletion when active/overdue loans exist.
+- [x] Block copy deletion when status is `ISSUED` or `RESERVED`.
+- [x] Restrict cover uploads to `image/*`, maximum 2MB.
+- [x] Store Cloudinary `secure_url`.
+- [x] Audit book/copy mutations.
 
 ### Module C — Student & Employee Management
 
