@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Module D complete; remaining domain modules pending  
+**Prerequisite Status:** Module E complete; remaining domain modules pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -195,21 +195,21 @@ Rejection must require a 1–300 character reason, update the request, notify/em
 
 ### Module E — Loans
 
-- [ ] `GET /api/loans`
-- [ ] `GET /api/loans/my`
-- [ ] `POST /api/loans/:id/return`
-- [ ] `POST /api/loans/:id/extend`
-- [ ] `POST /api/loans/:id/force-return`
-- [ ] `POST /api/loans/:id/mark-lost`
+- [x] `GET /api/loans`
+- [x] `GET /api/loans/my`
+- [x] `POST /api/loans/:id/return`
+- [x] `POST /api/loans/:id/extend`
+- [x] `POST /api/loans/:id/force-return`
+- [x] `POST /api/loans/:id/mark-lost`
 
 Return must:
 
-- [ ] Accept only `good`, `fair`, `poor`, or `lost`.
-- [ ] Calculate overdue days server-side.
-- [ ] Apply the configured grace period.
-- [ ] Create a fine if the amount is greater than zero.
-- [ ] Update loan/copy status and notify the student.
-- [ ] Run atomically and write an audit record.
+- [x] Accept only `good`, `fair`, `poor`, or `lost`.
+- [x] Calculate overdue days server-side.
+- [x] Apply the configured grace period.
+- [x] Create a fine if the amount is greater than zero.
+- [x] Update loan/copy status and notify the student.
+- [x] Run atomically and write an audit record.
 
 Fine formula:
 
@@ -220,10 +220,10 @@ daysOverdue =
 fineAmount = daysOverdue * finePerDay
 ```
 
-- [ ] Reject extension beyond `maxExtensions` or `extensionDays`.
-- [ ] Restrict force-return to ADMIN.
-- [ ] Restrict lost handling to ADMIN/EMPLOYEE.
-- [ ] Never accept a fine amount from the client.
+- [x] Reject extension beyond `maxExtensions` or `extensionDays`.
+- [x] Restrict force-return to ADMIN.
+- [x] Restrict lost handling to ADMIN/EMPLOYEE.
+- [x] Never accept a fine amount from the client.
 
 ### Module F — Fines
 
