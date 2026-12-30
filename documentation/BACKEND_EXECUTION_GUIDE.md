@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Phase 2 complete; Better-Auth configuration pending  
+**Prerequisite Status:** Phase 3 complete; shared validation pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -84,15 +84,15 @@ Every mutation must authenticate, enforce role/ownership, validate Zod input, en
 
 ### Phase 3: Better-Auth Configuration
 
-- [ ] Enable email/password authentication.
-- [ ] Enable email verification and password reset through Nodemailer/Gmail.
-- [ ] Configure `role` as server-managed and not settable from client signup.
-- [ ] Configure a 5-minute cookie cache and secure, httpOnly, sameSite=lax session cookie.
-- [ ] Disable public signup.
-- [ ] Implement admin-only account creation with temporary passwords.
-- [ ] Force password change with `mustChangePassword`.
-- [ ] Protect route groups: `/admin/*`, `/employee/*`, `/student/*`.
-- [ ] Verify all Server Actions and Route Handlers call `requireRole` at entry.
+- [x] Enable email/password authentication.
+- [x] Enable email verification and password reset through Nodemailer/Gmail.
+- [x] Configure `role` as server-managed and not settable from client signup.
+- [x] Configure a 5-minute cookie cache and secure, httpOnly, sameSite=lax session cookie.
+- [x] Disable public signup.
+- [x] Implement admin-only account creation with temporary passwords.
+- [x] Force password change with `mustChangePassword`.
+- [x] Protect route groups: `/admin/*`, `/employee/*`, `/student/*`.
+- [x] Verify all Server Actions and Route Handlers call `requireRole` at entry.
 
 ### Phase 4: Shared Validation Schemas (`src/lib/validations/`)
 
