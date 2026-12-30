@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Module K complete; remaining domain modules pending  
+**Prerequisite Status:** Module L complete; backend modules complete  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -308,14 +308,14 @@ Supported types:
 
 ### Module L — Cron Jobs
 
-- [ ] `GET /api/cron/reminders`
-- [ ] `GET /api/cron/expire-requests`
-- [ ] `GET /api/cron/overdue-fines` only if required for reminders/fine consistency
-- [ ] Require `CRON_SECRET`.
-- [ ] Daily at 8:00 AM: due-in-3-days, due-today, and overdue reminders.
-- [ ] Daily: expire pending requests older than 7 days.
-- [ ] Set overdue loan status and send notifications/emails.
-- [ ] Log failures without corrupting request/loan state.
+- [x] `GET /api/cron/reminders`
+- [x] `GET /api/cron/expire-requests`
+- [x] `GET /api/cron/overdue-fines` only if required for reminders/fine consistency
+- [x] Require `CRON_SECRET`.
+- [x] Daily at 8:00 AM: due-in-3-days, due-today, and overdue reminders.
+- [x] Daily: expire pending requests older than 7 days.
+- [x] Set overdue loan status and send notifications/emails.
+- [x] Log failures without corrupting request/loan state.
 
 ---
 
