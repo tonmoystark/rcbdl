@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Module G complete; remaining domain modules pending  
+**Prerequisite Status:** Module H complete; remaining domain modules pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -253,15 +253,15 @@ fineAmount = daysOverdue * finePerDay
 
 ### Module H — Graduated Purge
 
-- [ ] `GET /api/admin/graduated`
-- [ ] `POST /api/admin/graduated/purge`
-- [ ] Require exact confirmation text: `"PURGE <session>"`.
-- [ ] Require a dry run before deletion.
-- [ ] Block any graduate with active/overdue loans or unpaid fines.
-- [ ] Export or snapshot graduate/loan history before deletion.
-- [ ] Store the purge snapshot in audit metadata or Cloudinary archives.
-- [ ] Delete through an audited, controlled transaction.
-- [ ] Audit `PURGE_GRADUATES`.
+- [x] `GET /api/admin/graduated`
+- [x] `POST /api/admin/graduated/purge`
+- [x] Require exact confirmation text: `"PURGE <session>"`.
+- [x] Require a dry run before deletion.
+- [x] Block any graduate with active/overdue loans or unpaid fines.
+- [x] Export or snapshot graduate/loan history before deletion.
+- [x] Store the purge snapshot in audit metadata or Cloudinary archives.
+- [x] Delete through an audited, controlled transaction.
+- [x] Audit `PURGE_GRADUATES`.
 
 ### Module I — Notifications & Announcements
 
