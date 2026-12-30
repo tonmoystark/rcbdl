@@ -1,0 +1,419 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// AUTH (Better-Auth compatible models)
+// ─────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+  STUDENT
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum StudentStatus {
+  ACTIVE
+  SUSPENDED
+  GRADUATED
+}
+
+model User {
+  id                 String     @id
+  name               String
+  email              String     @unique
+  emailVerified      Boolean    @default(false)
+  image              String? // Cloudinary URL
+  role               Role       @default(STUDENT)
+  status             UserStatus @default(ACTIVE)
+  banned             Boolean    @default(false)
+  banReason          String?
+  banExpires         DateTime?
+  mustChangePassword Boolean    @default(false)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  // Better-Auth relations
+  sessions Session[]
+  accounts Account[]
+
+  // Domain relations
+  studentProfile   StudentProfile?
+  employeeProfile  EmployeeProfile?
+  auditLogs        AuditLog[]       @relation("actor")
+  approvedRequests BorrowRequest[]  @relation("approver")
+  issuedLoans      Loan[]           @relation("issuer")
+  returnedLoans    Loan[]           @relation("returnReceiver")
+  finesRecorded    Fine[]           @relation("fineRecorder")
+  notifications    Notification[]
+  announcements    Announcement[]
+  promotionBatches PromotionBatch[]
+
+  @@index([role])
+  @@index([status])
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+// ─────────────────────────────────────────────
+// PROFILES
+// ─────────────────────────────────────────────
+
+model StudentProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  roll          String
+  session       String // e.g. "2023-2024"
+  academicYear  Int // 1, 2, 3, 4
+  status        StudentStatus @default(ACTIVE)
+  department    String        @default("Bangla")
+  phone         String?
+  guardianPhone String?
+
+  borrowAccess Boolean @default(true) // employee/admin can toggle
+  maxLoans     Int? // override global default if set
+
+  promotedAt  DateTime?
+  graduatedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  requests BorrowRequest[]
+  loans    Loan[]
+  fines    Fine[]
+
+  @@unique([session, roll])
+  @@index([academicYear, status])
+  @@index([session])
+}
+
+model EmployeeProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone       String?
+  designation String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─────────────────────────────────────────────
+// BOOKS
+// ─────────────────────────────────────────────
+
+enum BookCopyStatus {
+  AVAILABLE
+  ISSUED
+  RESERVED
+  LOST
+  DAMAGED
+}
+
+model Book {
+  id          String  @id @default(cuid())
+  title       String
+  author      String
+  isbn        String? @unique
+  publisher   String?
+  edition     String?
+  category    String?
+  description String?
+  coverImage  String? // Cloudinary URL
+
+  // Year restriction: array of allowed years, e.g. [1,2,3,4] or [2,3,4]
+  allowedYears Int[] @default([1, 2, 3, 4])
+
+  totalCopies Int      @default(0) // derived, kept in sync
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  copies   BookCopy[]
+  requests BorrowRequest[]
+  loans    Loan[]
+
+  @@index([title])
+  @@index([author])
+  @@index([category])
+}
+
+model BookCopy {
+  id     String @id @default(cuid())
+  bookId String
+  book   Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  accessionNo String         @unique
+  barcode     String?        @unique
+  status      BookCopyStatus @default(AVAILABLE)
+  condition   String? // "good", "fair", "poor"
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  loans Loan[]
+
+  @@index([bookId, status])
+}
+
+// ─────────────────────────────────────────────
+// REQUESTS & LOANS
+// ─────────────────────────────────────────────
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  FULFILLED
+  EXPIRED
+}
+
+model BorrowRequest {
+  id        String         @id @default(cuid())
+  studentId String
+  student   StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  bookId String
+  book   Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  status RequestStatus @default(PENDING)
+  note   String? // student message
+
+  // Approval fields
+  approvedById    String?
+  approvedBy      User?     @relation("approver", fields: [approvedById], references: [id])
+  approvedAt      DateTime?
+  dueDate         DateTime? // set by employee/admin at approval
+  rejectionReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  loan Loan?
+
+  @@index([studentId, status])
+  @@index([bookId, status])
+  @@index([status])
+}
+
+enum LoanStatus {
+  ACTIVE
+  RETURNED
+  OVERDUE
+  LOST
+}
+
+model Loan {
+  id        String        @id @default(cuid())
+  requestId String        @unique
+  request   BorrowRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  studentId String
+  student   StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  bookId String
+  book   Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  copyId String
+  copy   BookCopy @relation(fields: [copyId], references: [id])
+
+  issuedById String
+  issuedBy   User     @relation("issuer", fields: [issuedById], references: [id])
+  issuedAt   DateTime @default(now())
+  dueDate    DateTime
+
+  returnedAt   DateTime?
+  returnedToId String?
+  returnedTo   User?     @relation("returnReceiver", fields: [returnedToId], references: [id])
+
+  status     LoanStatus @default(ACTIVE)
+  extensions Int        @default(0)
+
+  fine Fine?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([studentId, status])
+  @@index([status, dueDate])
+  @@index([copyId])
+}
+
+// ─────────────────────────────────────────────
+// FINES
+// ─────────────────────────────────────────────
+
+enum FineStatus {
+  UNPAID
+  PAID
+  WAIVED
+}
+
+model Fine {
+  id     String @id @default(cuid())
+  loanId String @unique
+  loan   Loan   @relation(fields: [loanId], references: [id], onDelete: Cascade)
+
+  studentId String
+  student   StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  amount      Decimal    @db.Decimal(10, 2)
+  daysOverdue Int
+  status      FineStatus @default(UNPAID)
+
+  paidAt       DateTime?
+  recordedById String?
+  recordedBy   User?     @relation("fineRecorder", fields: [recordedById], references: [id])
+  waivedReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([studentId, status])
+}
+
+// ─────────────────────────────────────────────
+// PROMOTION
+// ─────────────────────────────────────────────
+
+model PromotionBatch {
+  id           String   @id @default(cuid())
+  session      String
+  fromYear     Int? // null = full batch (1→2, 2→3, 3→4, 4→graduate)
+  toYear       Int?
+  totalCount   Int
+  promotedById String
+  promotedBy   User     @relation(fields: [promotedById], references: [id])
+  promotedAt   DateTime @default(now())
+  note         String?
+  snapshot     Json? // list of affected student IDs + old/new year
+}
+
+// ─────────────────────────────────────────────
+// SYSTEM SETTINGS
+// ─────────────────────────────────────────────
+
+model LibrarySettings {
+  id                 Int      @id @default(1)
+  maxLoanDays        Int      @default(14)
+  maxActiveLoans     Int      @default(3)
+  finePerDay         Decimal  @default(5) @db.Decimal(10, 2)
+  maxFineBeforeBlock Decimal  @default(100) @db.Decimal(10, 2)
+  gracePeriodDays    Int      @default(1)
+  maxExtensions      Int      @default(1)
+  extensionDays      Int      @default(7)
+  updatedAt          DateTime @updatedAt
+}
+
+// ─────────────────────────────────────────────
+// NOTIFICATIONS & AUDIT
+// ─────────────────────────────────────────────
+
+enum NotificationType {
+  REQUEST_APPROVED
+  REQUEST_REJECTED
+  BOOK_DUE_SOON
+  BOOK_OVERDUE
+  FINE_ISSUED
+  ACCOUNT_SUSPENDED
+  ACCOUNT_PROMOTED
+  ANNOUNCEMENT
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  message   String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  actor      User     @relation("actor", fields: [actorId], references: [id])
+  action     String // "BOOK_DELETE", "STUDENT_SUSPEND", "PROMOTE_BATCH", etc.
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+model Announcement {
+  id          String    @id @default(cuid())
+  title       String
+  body        String
+  createdById String
+  createdBy   User      @relation(fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime?
+}
