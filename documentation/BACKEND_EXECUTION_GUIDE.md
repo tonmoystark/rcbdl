@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Module F complete; remaining domain modules pending  
+**Prerequisite Status:** Module G complete; remaining domain modules pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -238,18 +238,18 @@ fineAmount = daysOverdue * finePerDay
 
 ### Module G — Promotion
 
-- [ ] `POST /api/admin/promotions/preview`
-- [ ] `POST /api/admin/promotions/execute`
-- [ ] `GET /api/admin/promotions`
-- [ ] `POST /api/admin/students/:id/promote`
-- [ ] Preview counts and blocked students for active/overdue loans or unpaid fines.
-- [ ] Promote years 1→2, 2→3, and 3→4 on the existing profile.
-- [ ] Move fourth-year students to `GRADUATED`, `graduatedAt=now`, `borrowAccess=false`.
-- [ ] Support `overrideOverdue` only when explicitly requested.
-- [ ] Create `PromotionBatch` with snapshot JSON.
-- [ ] Email promoted students.
-- [ ] Audit `PROMOTE_BATCH` and `PROMOTE_SINGLE`.
-- [ ] Never create a new account during promotion.
+- [x] `POST /api/admin/promotions/preview`
+- [x] `POST /api/admin/promotions/execute`
+- [x] `GET /api/admin/promotions`
+- [x] `POST /api/admin/students/:id/promote`
+- [x] Preview counts and blocked students for active/overdue loans or unpaid fines.
+- [x] Promote years 1→2, 2→3, and 3→4 on the existing profile.
+- [x] Move fourth-year students to `GRADUATED`, `graduatedAt=now`, `borrowAccess=false`.
+- [x] Support `overrideOverdue` only when explicitly requested.
+- [x] Create `PromotionBatch` with snapshot JSON.
+- [x] Email promoted students.
+- [x] Audit `PROMOTE_BATCH` and `PROMOTE_SINGLE`.
+- [x] Never create a new account during promotion.
 
 ### Module H — Graduated Purge
 
