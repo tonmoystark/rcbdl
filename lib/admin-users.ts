@@ -26,6 +26,7 @@ export async function createAccountWithTemporaryPassword(input: {
       password: temporaryPassword,
       data: {
         mustChangePassword: true,
+        role: input.role,
       },
     },
   });
@@ -33,6 +34,7 @@ export async function createAccountWithTemporaryPassword(input: {
   const user = await prisma.user.update({
     where: { id: result.user.id },
     data: {
+      role: input.role,
       mustChangePassword: true,
       ...(input.role === "STUDENT"
         ? {

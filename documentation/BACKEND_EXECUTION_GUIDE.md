@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Module B complete; remaining domain modules pending  
+**Prerequisite Status:** Module C complete; remaining domain modules pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -144,21 +144,21 @@ Validation must occur before touching Prisma.
 
 ### Module C — Student & Employee Management
 
-- [ ] `POST /api/admin/students`
-- [ ] `POST /api/admin/employees`
-- [ ] `GET /api/admin/students`
-- [ ] `GET /api/admin/students/:id`
-- [ ] `PATCH /api/admin/students/:id`
-- [ ] `POST /api/admin/users/:id/suspend`
-- [ ] `POST /api/admin/users/:id/reactivate`
-- [ ] `POST /api/admin/users/:id/reset-password`
-- [ ] `POST /api/admin/students/:id/borrow-access`
-- [ ] `DELETE /api/admin/users/:id`
-- [ ] Enforce unique `(session, roll)`.
-- [ ] Create the user/profile and send temporary credentials in the server flow.
-- [ ] Set `banned=true` on suspension and `banned=false` on reactivation.
-- [ ] Send suspension/reactivation email notifications.
-- [ ] Audit all sensitive mutations.
+- [x] `POST /api/admin/students`
+- [x] `POST /api/admin/employees`
+- [x] `GET /api/admin/students`
+- [x] `GET /api/admin/students/:id`
+- [x] `PATCH /api/admin/students/:id`
+- [x] `POST /api/admin/users/:id/suspend`
+- [x] `POST /api/admin/users/:id/reactivate`
+- [x] `POST /api/admin/users/:id/reset-password`
+- [x] `POST /api/admin/students/:id/borrow-access`
+- [x] `DELETE /api/admin/users/:id`
+- [x] Enforce unique `(session, roll)`.
+- [x] Create the user/profile and send temporary credentials in the server flow.
+- [x] Set `banned=true` on suspension and `banned=false` on reactivation.
+- [x] Send suspension/reactivation email notifications.
+- [x] Audit all sensitive mutations.
 
 ### Module D — Borrow Requests
 
