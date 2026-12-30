@@ -445,3 +445,44 @@ GET /api/admin/dashboard/overdue-list
 CRON
 GET /api/cron/reminders CRON_SECRET
 GET /api/cron/expire-requests CRON_SECRET
+
+
+---
+
+## 8. Business Rules (Consolidated)
+
+1. Student can borrow only if `status=ACTIVE`, `borrowAccess=true`, no block-level unpaid fine, under loan limit, book allowed for their year.
+2. Book `allowedYears` is authoritative; UI filtering is convenience only.
+3. Due date set at approval; max = `settings.maxLoanDays` from approval time.
+4. Employee can extend within `settings.maxExtensions` / `settings.extensionDays`; Admin can override.
+5. Fine = `max(0, ceil((returnedAt - dueDate)/day) - gracePeriodDays) * finePerDay`.
+6. Fine payment recorded manually; waive is Admin-only with reason.
+7. Promotion changes `academicYear` on existing profile; never creates new users.
+8. 4th year promotion → `GRADUATED`, `borrowAccess=false`.
+9. Graduated purge only when no active loans and no unpaid fines; requires dry run + typed confirmation + audit snapshot.
+10. Suspended user: cannot login (banned) and cannot borrow; loans remain visible to staff.
+11. Deleting a book blocked if active/overdue loans exist.
+12. Deleting a copy blocked if ISSUED/RESERVED.
+13. All sensitive mutations write AuditLog.
+14. Notifications: in-app always; email for high-priority events.
+
+---
+
+## 9. Environment Variables
+
+```env
+DATABASE_URL=postgresql://...neon... (pooled)
+DIRECT_URL=postgresql://...neon... (direct, for migrations)
+
+BETTER_AUTH_SECRET=...
+BETTER_AUTH_URL=https://library.example.com
+
+GMAIL_USER=...
+GMAIL_APP_PASSWORD=...
+
+CLOUDINARY_CLOUD_NAME=...
+CLOUDINARY_API_KEY=...
+CLOUDINARY_API_SECRET=...
+
+CRON_SECRET=...
+NEXT_PUBLIC_APP_URL=https://library.example.com
