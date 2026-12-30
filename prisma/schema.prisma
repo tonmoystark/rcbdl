@@ -414,6 +414,8 @@ model Announcement {
   body        String
   createdById String
   createdBy   User      @relation(fields: [createdById], references: [id])
+  roleTarget  String?
+  yearTarget  Int?
   createdAt   DateTime  @default(now())
   expiresAt   DateTime?
 }

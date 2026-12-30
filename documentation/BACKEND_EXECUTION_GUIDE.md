@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Module H complete; remaining domain modules pending  
+**Prerequisite Status:** Module I complete; remaining domain modules pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -265,15 +265,15 @@ fineAmount = daysOverdue * finePerDay
 
 ### Module I — Notifications & Announcements
 
-- [ ] `GET /api/notifications/my`
-- [ ] `POST /api/notifications/:id/read`
-- [ ] `POST /api/notifications/read-all`
-- [ ] `POST /api/admin/announcements`
-- [ ] `GET /api/admin/announcements`
-- [ ] Persist an in-app row for every notification.
-- [ ] Send email for high-priority events.
-- [ ] Support announcement targeting by role/year where configured.
-- [ ] Audit `ANNOUNCEMENT_CREATE`.
+- [x] `GET /api/notifications/my`
+- [x] `POST /api/notifications/:id/read`
+- [x] `POST /api/notifications/read-all`
+- [x] `POST /api/admin/announcements`
+- [x] `GET /api/admin/announcements`
+- [x] Persist an in-app row for every notification.
+- [x] Send email for high-priority events.
+- [x] Support announcement targeting by role/year where configured.
+- [x] Audit `ANNOUNCEMENT_CREATE`.
 
 Supported types:
 
