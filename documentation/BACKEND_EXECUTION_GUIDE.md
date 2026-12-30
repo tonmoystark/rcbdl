@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Module I complete; remaining domain modules pending  
+**Prerequisite Status:** Module J complete; remaining domain modules pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -288,11 +288,11 @@ Supported types:
 
 ### Module J — Audit Logs
 
-- [ ] `GET /api/admin/audit`
-- [ ] Support actor, action, entity type, date range, and pagination filters.
-- [ ] Write the minimum PRD action set.
-- [ ] Never expose update/delete endpoints.
-- [ ] Treat audit logs as the source of truth for sensitive operations.
+- [x] `GET /api/admin/audit`
+- [x] Support actor, action, entity type, date range, and pagination filters.
+- [x] Write the minimum PRD action set.
+- [x] Never expose update/delete endpoints.
+- [x] Treat audit logs as the source of truth for sensitive operations.
 
 ### Module K — Dashboard Analytics
 
