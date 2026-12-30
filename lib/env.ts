@@ -2,6 +2,7 @@ import "server-only";
 
 const requiredServerVariables = [
   "DATABASE_URL",
+  "DIRECT_URL",
   "BETTER_AUTH_SECRET",
   "BETTER_AUTH_URL",
   "GMAIL_USER",

@@ -3,6 +3,8 @@ import { requireRole } from "@/lib/auth-guard";
 import { apiError, apiErrorResponse } from "@/lib/api-errors";
 import { logAudit } from "@/lib/audit";
 import { getLibrarySettings } from "@/lib/library-settings";
+import { notify } from "@/lib/notifications";
+import { sendEmail } from "@/lib/email";
 import { approveBorrowRequestSchema, requestIdSchema } from "@/lib/validations/request.schema";
 
 export async function POST(
@@ -27,7 +29,7 @@ export async function POST(
     const result = await prisma.$transaction(async (tx) => {
       const borrowRequest = await tx.borrowRequest.findUnique({
         where: { id },
-        include: { student: true, book: true },
+        include: { student: { include: { user: true } }, book: true },
       });
       if (!borrowRequest) throw apiError("NOT_FOUND", "Request not found");
       if (borrowRequest.status !== "PENDING") {
@@ -86,6 +88,18 @@ export async function POST(
       }, tx);
       return { borrowRequest, loan };
     });
+
+    await notify(
+      result.borrowRequest.student.userId,
+      "REQUEST_APPROVED",
+      "Borrow request approved",
+      `"${result.borrowRequest.book.title}" was approved. Due date: ${result.loan.dueDate.toISOString()}.`,
+    );
+    await sendEmail(
+      "request-approved",
+      result.borrowRequest.student.user.email,
+      `"${result.borrowRequest.book.title}" was approved. Due date: ${result.loan.dueDate.toISOString()}.`,
+    ).catch((error) => console.error("Failed to send approval email", error));
 
     return Response.json(result);
   } catch (error) {

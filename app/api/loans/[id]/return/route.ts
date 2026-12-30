@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/auth-guard";
 import { apiError, apiErrorResponse } from "@/lib/api-errors";
 import { logAudit } from "@/lib/audit";
 import { getLibrarySettings } from "@/lib/library-settings";
+import { calculateOverdueFine } from "@/lib/loan-policy";
 import { loanIdSchema, returnLoanSchema } from "@/lib/validations/loan.schema";
 
 export async function POST(
@@ -19,7 +20,6 @@ export async function POST(
 
     const settings = await getLibrarySettings();
     const returnedAt = new Date();
-    const millisecondsPerDay = 24 * 60 * 60 * 1000;
     const result = await prisma.$transaction(async (tx) => {
       const loan = await tx.loan.findUnique({
         where: { id },
@@ -30,12 +30,12 @@ export async function POST(
         throw apiError("CONFLICT", "Loan is already closed");
       }
 
-      const overdueDays = Math.max(
-        0,
-        Math.ceil((returnedAt.getTime() - loan.dueDate.getTime()) / millisecondsPerDay) -
-          settings.gracePeriodDays,
+      const { daysOverdue: overdueDays, fineAmount } = calculateOverdueFine(
+        returnedAt,
+        loan.dueDate,
+        settings.gracePeriodDays,
+        Number(settings.finePerDay),
       );
-      const fineAmount = overdueDays * Number(settings.finePerDay);
 
       const copyStatus =
         parsed.data.condition === "lost"

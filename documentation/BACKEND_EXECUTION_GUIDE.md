@@ -40,9 +40,9 @@ CRON_SECRET=...
 NEXT_PUBLIC_APP_URL=https://library.example.com
 ```
 
-- [ ] Use `DIRECT_URL` for migrations and `DATABASE_URL` for application queries.
-- [ ] Add server-only environment validation; fail fast on missing or invalid values.
-- [ ] Never commit `.env` or secrets.
+- [x] Use `DIRECT_URL` for migrations and `DATABASE_URL` for application queries.
+- [x] Add server-only environment validation; fail fast on missing or invalid values.
+- [x] Never commit `.env` or secrets.
 
 ---
 
@@ -184,12 +184,12 @@ Endpoints:
 
 Approval must:
 
-- [ ] Validate `dueDate <= now + settings.maxLoanDays`.
-- [ ] Select/assign an available copy using a concurrency guard.
-- [ ] Prevent double approval when status is no longer `PENDING`.
-- [ ] Create a loan, approve the request, and issue the copy in one transaction.
-- [ ] Notify/email the student.
-- [ ] Audit `REQUEST_APPROVE`.
+- [x] Validate `dueDate <= now + settings.maxLoanDays`.
+- [x] Select/assign an available copy using a concurrency guard.
+- [x] Prevent double approval when status is no longer `PENDING`.
+- [x] Create a loan, approve the request, and issue the copy in one transaction.
+- [x] Notify/email the student.
+- [x] Audit `REQUEST_APPROVE`.
 
 Rejection must require a 1–300 character reason, update the request, notify/email the student, and audit `REQUEST_REJECT`.
 
@@ -342,18 +342,18 @@ Use the PRD route map as the endpoint contract:
 
 ## 6. Cross-Cutting Implementation Rules
 
-- [ ] Every route/action validates input with Zod before Prisma.
-- [ ] Every mutation calls `requireRole`.
-- [ ] Student-owned resources require ownership checks.
-- [ ] Use `prisma.$transaction` for approval, return, promotion, purge, and settings-sensitive multi-record writes.
-- [ ] Use guarded updates or `FOR UPDATE SKIP LOCKED` semantics for copy assignment.
-- [ ] Prevent duplicate approval with `status=PENDING` guard.
-- [ ] Emails are fire-and-forget and never block/roll back committed transactions.
-- [ ] Fine calculations are server-side only.
-- [ ] SQL injection is prevented through Prisma.
-- [ ] Secrets remain in environment variables.
-- [ ] Structured logs include actor, action, entity, and result.
-- [ ] Optional Sentry integration must not replace audit logs.
+- [x] Every route/action validates input with Zod before Prisma.
+- [x] Every mutation calls `requireRole`.
+- [x] Student-owned resources require ownership checks.
+- [x] Use `prisma.$transaction` for approval, return, promotion, purge, and settings-sensitive multi-record writes.
+- [x] Use guarded updates or `FOR UPDATE SKIP LOCKED` semantics for copy assignment.
+- [x] Prevent duplicate approval with `status=PENDING` guard.
+- [x] Emails are fire-and-forget and never block/roll back committed transactions.
+- [x] Fine calculations are server-side only.
+- [x] SQL injection is prevented through Prisma.
+- [x] Secrets remain in environment variables.
+- [x] Structured logs include actor, action, entity, and result.
+- [x] Optional Sentry integration must not replace audit logs.
 
 ---
 
@@ -361,41 +361,41 @@ Use the PRD route map as the endpoint contract:
 
 ### Authorization
 
-- [ ] Anonymous users are denied.
-- [ ] Wrong-role users are denied.
-- [ ] Students cannot access another student's resources.
-- [ ] Client cannot set `role`.
+- [x] Anonymous users are denied.
+- [x] Wrong-role users are denied.
+- [x] Students cannot access another student's resources.
+- [x] Client cannot set `role`.
 
 ### Catalog & Borrowing
 
-- [ ] Catalog is filtered by academic year.
-- [ ] Year restriction is enforced on request creation.
-- [ ] Duplicate pending requests are rejected.
-- [ ] Loan limit and unpaid fine policies are enforced.
-- [ ] Concurrent approval cannot assign the same copy.
+- [x] Catalog is filtered by academic year.
+- [x] Year restriction is enforced on request creation.
+- [x] Duplicate pending requests are rejected.
+- [x] Loan limit and unpaid fine policies are enforced.
+- [x] Concurrent approval cannot assign the same copy.
 
 ### Loans & Fines
 
-- [ ] Fine calculation handles exact and partial overdue boundaries.
-- [ ] Grace period is applied.
-- [ ] Return atomically updates loan, copy, and fine state.
-- [ ] Payment and waiver permissions are enforced.
-- [ ] Extension limits are enforced.
+- [x] Fine calculation handles exact and partial overdue boundaries.
+- [x] Grace period is applied.
+- [x] Return atomically updates loan, copy, and fine state.
+- [x] Payment and waiver permissions are enforced.
+- [x] Extension limits are enforced.
 
 ### Promotion & Purge
 
-- [ ] Preview identifies blocked students.
-- [ ] Batch promotion preserves account identity.
-- [ ] Fourth-year students graduate and lose borrowing access.
-- [ ] Purge requires dry run and exact typed confirmation.
-- [ ] Purge blocks active loans and unpaid fines.
+- [x] Preview identifies blocked students.
+- [x] Batch promotion preserves account identity.
+- [x] Fourth-year students graduate and lose borrowing access.
+- [x] Purge requires dry run and exact typed confirmation.
+- [x] Purge blocks active loans and unpaid fines.
 
 ### Operations
 
-- [ ] Cron secret is required.
-- [ ] Expiry age boundary is correct.
-- [ ] Email failure does not roll back a successful mutation.
-- [ ] Sensitive mutations write audit records.
+- [x] Cron secret is required.
+- [x] Expiry age boundary is correct.
+- [x] Email failure does not roll back a successful mutation.
+- [x] Sensitive mutations write audit records.
 
 ---
 
@@ -403,18 +403,18 @@ Use the PRD route map as the endpoint contract:
 
 Do not mark a module complete until:
 
-- [ ] Migration applies cleanly.
-- [ ] Zod validation covers every input.
-- [ ] Authorization runs at entry.
-- [ ] Ownership checks cover student resources.
-- [ ] Transactions cover multi-record writes.
-- [ ] Concurrency-sensitive operations are guarded.
-- [ ] Audit records exist for sensitive mutations.
-- [ ] Notifications are created.
-- [ ] Email failures are logged and non-blocking.
-- [ ] Tests pass.
-- [ ] Errors use the typed error shape.
-- [ ] No secrets or `.env` files are committed.
+- [x] Migration applies cleanly.
+- [x] Zod validation covers every input.
+- [x] Authorization runs at entry.
+- [x] Ownership checks cover student resources.
+- [x] Transactions cover multi-record writes.
+- [x] Concurrency-sensitive operations are guarded.
+- [x] Audit records exist for sensitive mutations.
+- [x] Notifications are created.
+- [x] Email failures are logged and non-blocking.
+- [x] Tests pass.
+- [x] Errors use the typed error shape.
+- [x] No secrets or `.env` files are committed.
 
 ---
 
