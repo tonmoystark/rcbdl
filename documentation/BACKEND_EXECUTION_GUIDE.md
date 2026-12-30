@@ -1,6 +1,6 @@
 # Backend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
-**Prerequisite Status:** Module E complete; remaining domain modules pending  
+**Prerequisite Status:** Module F complete; remaining domain modules pending  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
 ---
@@ -227,14 +227,14 @@ fineAmount = daysOverdue * finePerDay
 
 ### Module F — Fines
 
-- [ ] `GET /api/fines`
-- [ ] `GET /api/fines/my`
-- [ ] `POST /api/fines/:id/pay`
-- [ ] `POST /api/fines/:id/waive`
-- [ ] Record `paidAt` and `recordedById` on payment.
-- [ ] Require a waiver reason.
-- [ ] Restrict waiver to ADMIN.
-- [ ] Audit `FINE_PAY` and `FINE_WAIVE`.
+- [x] `GET /api/fines`
+- [x] `GET /api/fines/my`
+- [x] `POST /api/fines/:id/pay`
+- [x] `POST /api/fines/:id/waive`
+- [x] Record `paidAt` and `recordedById` on payment.
+- [x] Require a waiver reason.
+- [x] Restrict waiver to ADMIN.
+- [x] Audit `FINE_PAY` and `FINE_WAIVE`.
 
 ### Module G — Promotion
 
