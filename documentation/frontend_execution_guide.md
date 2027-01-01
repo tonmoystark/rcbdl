@@ -166,15 +166,15 @@ Create `app/(portals)/employee/layout.tsx` allowing `EMPLOYEE` and `ADMIN` wrapp
 
 Create `app/(portals)/admin/layout.tsx` calling `requireRole("ADMIN")` wrapped in `PortalShell`.
 
-- [ ] **Shared Desk Pages in Admin Shell:**
+- [x] **Shared Desk Pages in Admin Shell:**
   - `/admin/requests` — Reuse request queue components.
   - `/admin/loans` — Reuse loans table with **Admin-only Force Return** (`POST /api/loans/:id/force-return`) enabled.
   - `/admin/fines` — Reuse fines table with **Admin-only Waive Fine** modal (`waivedReason` 1–300 chars → `POST /api/fines/:id/waive`) enabled.
-- [ ] **Books & Copies (`/admin/books`, `/admin/books/new`, `/admin/books/[id]`):**
+- [x] **Books & Copies (`/admin/books`, `/admin/books/new`, `/admin/books/[id]`):**
   - `/admin/books`: Paginated catalog table + Delete book (`DELETE /api/books/:id`) with `409 CONFLICT` feedback if active loans exist.
   - `/admin/books/new`: Book metadata form (`createBookSchema`), `allowedYears` multi-select (`1–4`), **Cloudinary Cover Uploader** (`POST /api/upload/cover`, client-side 2MB + `image/*` check, preview), and dynamic initial copies list → `POST /api/books`.
   - `/admin/books/[id]`: Edit metadata/cover/`allowedYears` (`PATCH /api/books/:id`) + Copies section to add copy (`POST /api/books/:id/copies`) and delete copy (`DELETE /api/books/:id/copies/:copyId`, disabled for `ISSUED`/`RESERVED`).
-- [ ] **Student Management (`/admin/students`, `/admin/students/[id]`):**
+- [x] **Student Management (`/admin/students`, `/admin/students/[id]`):**
   - `/admin/students`: Filters (`search`, `session`, `academicYear`, `status`, `page`) calling `GET /api/admin/students` + Create Student modal (`POST /api/admin/students` with temp-password email notice & duplicate `(session, roll)` 409 handling).
   - `/admin/students/[id]`: Fetch `GET /api/admin/students/:id`. Implement:
     - Profile edit form (`PATCH /api/admin/students/:id`)
@@ -184,10 +184,10 @@ Create `app/(portals)/admin/layout.tsx` calling `requireRole("ADMIN")` wrapped i
     - Single-student promote (`POST /api/admin/students/:id/promote`)
     - Hard delete user (`DELETE /api/admin/users/:userId`) with high-severity confirmation
     - Student loans & fines tabs.
-- [ ] **Employee Management (`/admin/employees`):**
+- [x] **Employee Management (`/admin/employees`):**
   - Create Employee modal (`POST /api/admin/employees` with temp-password email notice).
   - Employee table (backed by `GET /api/admin/employees`) with Suspend / Reactivate / Reset Password / Delete actions.
-- [ ] **Library Settings (`/admin/settings`):**
+- [x] **Library Settings (`/admin/settings`):**
   - Fetch `GET /api/settings`, bind numeric policy form validated with `librarySettingsSchema` bounds, submit `PATCH /api/settings`.
 
 ### Module 4 — Admin Lifecycle, Governance & Analytics
