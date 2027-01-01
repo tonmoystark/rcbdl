@@ -24,7 +24,7 @@ export const updateBookSchema = createBookSchema.partial();
 
 export const bookListSchema = paginationSchema.extend({
   search: z.string().trim().optional(),
-  year: bookYearSchema.optional(),
+  year: z.coerce.number().int().min(1).max(4).optional(),
   category: z.string().trim().optional(),
   availability: z.enum(["available", "unavailable"]).optional(),
 });

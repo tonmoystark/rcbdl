@@ -34,6 +34,11 @@ export const studentListSchema = paginationSchema.extend({
   search: z.string().trim().optional(),
 });
 
+export const employeeListSchema = paginationSchema.extend({
+  status: z.enum(["ACTIVE", "SUSPENDED"]).optional(),
+  search: z.string().trim().optional(),
+});
+
 export const borrowAccessSchema = z.object({
   borrowAccess: z.boolean(),
 });

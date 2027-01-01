@@ -25,17 +25,17 @@ Never start with dashboard charts or isolated pages. Build the frontend from the
 
 Resolve the integration items noted in `FRONTEND_PRD.md` Section 8 before building UI screens:
 
-- [ ] **Next.js Image Configuration (`next.config.ts`):**
+- [x] **Next.js Image Configuration (`next.config.ts`):**
   - Add `images: { remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }] }` so book covers and avatars render via `next/image`.
-- [ ] **Query Parameter Coercion (`lib/validations/book.schema.ts`):**
+- [x] **Query Parameter Coercion (`lib/validations/book.schema.ts`):**
   - Update `bookListSchema.year` to `z.coerce.number().int().min(1).max(4).optional()` so `?year=2` from URL search params validates cleanly.
-- [ ] **First-Login Password Completion Endpoint:**
+- [x] **First-Login Password Completion Endpoint:**
   - Verify or add an authenticated server endpoint/action called after Better-Auth `changePassword` succeeds on `/change-password` to set `User.mustChangePassword = false` in Prisma and refresh the session.
-- [ ] **Employee Directory Listing (`GET /api/admin/employees`):**
+- [x] **Employee Directory Listing (`GET /api/admin/employees`):**
   - Add paginated `GET /api/admin/employees` (`ADMIN` only) returning `EmployeeProfile` + `User` (`id`, `name`, `email`, `status`, `banned`, `createdAt`) if `/admin/employees` includes an employee management table.
-- [ ] **UI Dependencies (`package.json`):**
+- [x] **UI Dependencies (`package.json`):**
   - Install icon library (e.g. `lucide-react`) and chart library if desired (e.g. `recharts` or lightweight SVG charts) before starting Layer 3.
-- [ ] **Next.js 16 Docs Check:**
+- [x] **Next.js 16 Docs Check:**
   - Review `node_modules/next/dist/docs/` for Next.js 16 conventions (async `searchParams` / `params` in Server Components, `proxy.ts` behavior) before writing layouts and pages.
 
 ---
