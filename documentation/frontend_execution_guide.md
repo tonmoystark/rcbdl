@@ -94,22 +94,22 @@ Create these modules before building any pages:
 
 ### Phase 4: Authentication & Root Entry (`app/`)
 
-- [ ] **Root Redirect (`app/page.tsx`):**
+- [x] **Root Redirect (`app/page.tsx`):**
   - Server Component reading `auth.api.getSession({ headers: await headers() })`.
   - Redirects: unauthenticated → `/sign-in`; `mustChangePassword` → `/change-password`; `ADMIN` → `/admin`; `EMPLOYEE` → `/employee`; `STUDENT` → `/student`.
-- [ ] **Auth Layout (`app/(auth)/layout.tsx`):**
+- [x] **Auth Layout (`app/(auth)/layout.tsx`):**
   - Centered institutional card layout with Bangla Department Library branding.
   - Redirects already signed-in users (except when `mustChangePassword === true` on `/change-password`).
-- [ ] **Sign In (`app/(auth)/sign-in/page.tsx`):**
+- [x] **Sign In (`app/(auth)/sign-in/page.tsx`):**
   - Email + password form, `signIn.email`, handles banned/suspended & unverified errors, honors `?redirect=` if safe relative path.
   - No public signup CTA; includes admin-issued account notice.
-- [ ] **Forgot Password (`app/(auth)/forgot-password/page.tsx`) & Reset Password (`app/(auth)/reset-password/page.tsx`):**
+- [x] **Forgot Password (`app/(auth)/forgot-password/page.tsx`) & Reset Password (`app/(auth)/reset-password/page.tsx`):**
   - Token extraction from `searchParams`, form validation, success/expired token states.
-- [ ] **Verify Email (`app/(auth)/verify-email/page.tsx`):**
+- [x] **Verify Email (`app/(auth)/verify-email/page.tsx`):**
   - Token verification state + link to `/sign-in`.
-- [ ] **Mandatory Password Change (`app/(auth)/change-password/page.tsx`):**
+- [x] **Mandatory Password Change (`app/(auth)/change-password/page.tsx`):**
   - Forces password update when `mustChangePassword === true`; calls password-change + `mustChangePassword=false` completion endpoint, then redirects to role home.
-- [ ] **Unauthorized (`app/unauthorized/page.tsx`):**
+- [x] **Unauthorized (`app/unauthorized/page.tsx`):**
   - Clear 403 view with button back to user's permitted portal root.
 
 ---
