@@ -78,12 +78,12 @@ Create these modules before building any pages:
   - Academic year labels (`1st Year`, `2nd Year`, `3rd Year`, `4th Year`).
   - Strict ISO 8601 string serializer (`date.toISOString()`) for endpoints validated by `isoDateSchema`.
 - [x] **`lib/navigation.ts`** — Role-specific sidebar navigation definitions for `STUDENT`, `EMPLOYEE`, and `ADMIN`.
-- [ ] **TanStack Query infrastructure** — Add a shared `QueryClient` and `QueryClientProvider` at the appropriate client boundary, then centralize query-key factories in `lib/query-keys.ts` or an equivalent module.
+- [x] **TanStack Query infrastructure** — Add a shared `QueryClient` and `QueryClientProvider` at the appropriate client boundary, then centralize query-key factories in `lib/query-keys.ts` or an equivalent module.
   - Use `useQuery` for API reads and `useMutation` for API writes.
   - Use `apiFetch` from `lib/api-client.ts` as the request layer inside query/mutation functions.
   - Use typed query keys and narrow invalidation for the affected resource(s), rather than refreshing the whole application.
   - Preserve URL-synced filters and pagination as query variables; do not duplicate those values as Zustand state.
-- [ ] **Zustand client-state infrastructure** — Add stores only for shared client-only state, such as transient modal/drawer state or a multi-step workflow that must survive component boundaries.
+- [x] **Zustand client-state infrastructure** — Add stores only for shared client-only state, such as transient modal/drawer state or a multi-step workflow that must survive component boundaries.
   - Keep server data, API cache, auth/session state, and URL state out of Zustand.
   - Prefer small stores and selector hooks; avoid storing derived values that TanStack Query already provides.
   - Do not use Zustand as a replacement for React context, component-local state, or Next.js `searchParams` where those are the better fit.
