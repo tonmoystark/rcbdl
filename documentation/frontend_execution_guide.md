@@ -77,17 +77,17 @@ Create these modules before building any pages:
 
 ### Phase 3: Shared UI Kit & App Shell (`components/`)
 
-- [ ] **`components/ui/` primitives:**
+- [x] **`components/ui/` primitives:**
   - `Button`, `Input`, `Textarea`, `Select`, `Checkbox` with `aria-invalid` and inline field error support
   - `Card`, `Badge` / `StatusBadge` (unified color + icon mapping for `StudentStatus`, `RequestStatus`, `LoanStatus`, `FineStatus`, `BookCopyStatus`)
   - `Modal` / `Drawer` (keyboard Escape close, focus management, backdrop click)
   - `ConfirmDialog` (standard variant + typed-confirmation variant for Graduated Purge)
   - `DataTable` + `Pagination` bound to `{ page, limit, total, totalPages }`
   - `EmptyState`, `ErrorBanner`, `Skeleton` loaders, `ToastProvider`
-- [ ] **`components/layout/PortalShell.tsx`:**
+- [x] **`components/layout/PortalShell.tsx`:**
   - Responsive collapsible sidebar (desktop) + slide-over drawer (mobile).
   - Sticky top bar displaying active portal label, user name/role badge, **Notification Bell** popover, and Sign Out button.
-- [ ] **`components/notifications/NotificationBell.tsx` & `NotificationInbox.tsx`:**
+- [x] **`components/notifications/NotificationBell.tsx` & `NotificationInbox.tsx`:**
   - Fetches `GET /api/notifications/my?unread=true&limit=5` for unread count + dropdown list.
   - Supports mark single read (`POST /api/notifications/:id/read`) and mark all read (`POST /api/notifications/read-all`).
   - Reusable `NotificationInbox` component mounted at `/student/notifications`, `/employee/notifications`, and `/admin/notifications`.
