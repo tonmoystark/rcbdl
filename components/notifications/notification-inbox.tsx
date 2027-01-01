@@ -1,35 +1,42 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
 import type { NotificationItem, PaginatedResponse } from "@/lib/types/api";
 import { formatDateTime } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
 import { Pagination } from "@/components/ui/data-table";
+import { queryKeys } from "@/lib/query-keys";
 
 export function NotificationInbox() {
   const [page, setPage] = useState(1);
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [totalPages, setTotalPages] = useState(1);
+  const queryClient = useQueryClient();
+  const inboxQuery = useQuery({
+    queryKey: queryKeys.notifications.list(page, 20),
+    queryFn: () =>
+      apiFetch<PaginatedResponse<NotificationItem>>(
+        `/api/notifications/my?page=${page}&limit=20`,
+      ),
+  });
+  const notifications = inboxQuery.data?.data ?? [];
+  const totalPages = inboxQuery.data?.meta.totalPages ?? 1;
 
-  useEffect(() => {
-    void apiFetch<PaginatedResponse<NotificationItem>>(
-      `/api/notifications/my?page=${page}&limit=20`,
-    ).then((response) => {
-      setNotifications(response.data);
-      setTotalPages(response.meta.totalPages);
-    });
-  }, [page]);
-
-  async function markRead(id: string) {
-    await apiFetch(`/api/notifications/${id}/read`, { method: "POST" });
-    setNotifications((current) => current.map((item) => item.id === id ? { ...item, readAt: new Date().toISOString() } : item));
-  }
+  const markReadMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiFetch(`/api/notifications/${id}/read`, { method: "POST" }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all }),
+  });
 
   return (
     <div className="space-y-4">
-      {notifications.length === 0 ? (
+      {inboxQuery.isPending ? (
+        <EmptyState title="Loading notifications" description="Fetching your library updates." />
+      ) : inboxQuery.isError ? (
+        <EmptyState title="Unable to load notifications" description="Please try again." />
+      ) : notifications.length === 0 ? (
         <EmptyState title="No notifications" description="Library updates will appear here." />
       ) : notifications.map((notification) => (
         <Card key={notification.id} className={notification.readAt ? "opacity-75" : "border-primary"}>
@@ -39,7 +46,7 @@ export function NotificationInbox() {
               <p className="mt-1 text-sm text-neutral">{notification.message}</p>
               <p className="mt-2 text-xs text-neutral">{formatDateTime(notification.createdAt)}</p>
             </div>
-            {!notification.readAt && <button type="button" onClick={() => markRead(notification.id)} className="text-sm text-primary">Mark read</button>}
+            {!notification.readAt && <button type="button" onClick={() => markReadMutation.mutate(notification.id)} disabled={markReadMutation.isPending} className="text-sm text-primary disabled:opacity-50">Mark read</button>}
           </div>
         </Card>
       ))}

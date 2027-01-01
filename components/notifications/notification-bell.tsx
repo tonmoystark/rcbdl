@@ -1,48 +1,40 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CheckCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import type { NotificationItem, PaginatedResponse } from "@/lib/types/api";
 import { formatDateTime } from "@/lib/format";
+import { queryKeys } from "@/lib/query-keys";
 
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [total, setTotal] = useState(0);
+  const queryClient = useQueryClient();
+  const unreadQuery = useQuery({
+    queryKey: queryKeys.notifications.unread,
+    queryFn: () =>
+      apiFetch<PaginatedResponse<NotificationItem>>(
+        "/api/notifications/my?unread=true&limit=5",
+      ),
+  });
+  const notifications = unreadQuery.data?.data ?? [];
+  const total = unreadQuery.data?.meta.total ?? 0;
 
-  const load = useCallback(async () => {
-    const response = await apiFetch<PaginatedResponse<NotificationItem>>(
-      "/api/notifications/my?unread=true&limit=5",
-    );
-    setNotifications(response.data);
-    setTotal(response.meta.total);
-  }, []);
+  const invalidateNotifications = () =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
 
-  useEffect(() => {
-    let active = true;
-    void apiFetch<PaginatedResponse<NotificationItem>>(
-      "/api/notifications/my?unread=true&limit=5",
-    ).then((response) => {
-      if (active) {
-        setNotifications(response.data);
-        setTotal(response.meta.total);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const markReadMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiFetch(`/api/notifications/${id}/read`, { method: "POST" }),
+    onSuccess: invalidateNotifications,
+  });
 
-  async function markRead(id: string) {
-    await apiFetch(`/api/notifications/${id}/read`, { method: "POST" });
-    await load();
-  }
-
-  async function markAllRead() {
-    await apiFetch("/api/notifications/read-all", { method: "POST" });
-    await load();
-  }
+  const markAllReadMutation = useMutation({
+    mutationFn: () =>
+      apiFetch("/api/notifications/read-all", { method: "POST" }),
+    onSuccess: invalidateNotifications,
+  });
 
   return (
     <div className="relative">
@@ -54,12 +46,16 @@ export function NotificationBell() {
         <div className="absolute right-0 top-12 z-50 w-80 rounded-xl border border-border bg-surface p-3 shadow-xl">
           <div className="mb-2 flex items-center justify-between">
             <strong className="text-sm">Notifications</strong>
-            <button type="button" onClick={markAllRead} className="inline-flex items-center gap-1 text-xs text-primary"><CheckCheck size={14} /> Mark all read</button>
+            <button type="button" onClick={() => markAllReadMutation.mutate()} disabled={markAllReadMutation.isPending} className="inline-flex items-center gap-1 text-xs text-primary disabled:opacity-50"><CheckCheck size={14} /> Mark all read</button>
           </div>
-          {notifications.length === 0 ? (
+          {unreadQuery.isPending ? (
+            <p className="py-6 text-center text-sm text-neutral">Loading notifications...</p>
+          ) : unreadQuery.isError ? (
+            <p className="py-6 text-center text-sm text-overdue">Notifications could not be loaded.</p>
+          ) : notifications.length === 0 ? (
             <p className="py-6 text-center text-sm text-neutral">No unread notifications</p>
           ) : notifications.map((notification) => (
-            <button type="button" key={notification.id} onClick={() => markRead(notification.id)} className="block w-full rounded-lg p-2 text-left hover:bg-surface-muted">
+            <button type="button" key={notification.id} onClick={() => markReadMutation.mutate(notification.id)} disabled={markReadMutation.isPending} className="block w-full rounded-lg p-2 text-left hover:bg-surface-muted disabled:opacity-50">
               <p className="text-sm font-medium">{notification.title}</p>
               <p className="line-clamp-2 text-xs text-neutral">{notification.message}</p>
               <p className="mt-1 text-xs text-neutral">{formatDateTime(notification.createdAt)}</p>

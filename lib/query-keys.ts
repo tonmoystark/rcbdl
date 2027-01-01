@@ -37,6 +37,9 @@ export const queryKeys = {
   notifications: {
     all: ["library", "notifications"] as const,
     mine: ["library", "notifications", "mine"] as const,
+    unread: ["library", "notifications", "mine", "unread"] as const,
+    list: (page: number, limit: number) =>
+      ["library", "notifications", "mine", "list", page, limit] as const,
   },
   students: {
     all: ["library", "students"] as const,

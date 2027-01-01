@@ -87,6 +87,10 @@ Create these modules before building any pages:
   - Keep server data, API cache, auth/session state, and URL state out of Zustand.
   - Prefer small stores and selector hooks; avoid storing derived values that TanStack Query already provides.
   - Do not use Zustand as a replacement for React context, component-local state, or Next.js `searchParams` where those are the better fit.
+- [x] **Notification components migrated to TanStack Query** — `NotificationBell` and `NotificationInbox` use `useQuery` for reads and `useMutation` for mark-read actions.
+  - Notification queries use centralized keys from `lib/query-keys.ts`.
+  - Mark-read mutations invalidate the shared notification query scope so unread counts and inbox data stay synchronized.
+  - Zustand is not required for notification state because all notification data is server state.
 
 ### Phase 3: Shared UI Kit & App Shell (`components/`)
 
