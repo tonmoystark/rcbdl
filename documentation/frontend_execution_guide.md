@@ -59,21 +59,21 @@ Resolve the integration items noted in `FRONTEND_PRD.md` Section 8 before buildi
 
 Create these modules before building any pages:
 
-- [ ] **`lib/auth-client.ts`** — Initialize `createAuthClient()` from `better-auth/react` (plus `adminClient` plugin if needed for session typing). Export `useSession`, `signIn`, `signOut`, `forgetPassword`, `resetPassword`, `changePassword`.
-- [ ] **`lib/api-client.ts`** — Typed `apiFetch<T>(path, options?)`:
+- [x] **`lib/auth-client.ts`** — Initialize `createAuthClient()` from `better-auth/react` (plus `adminClient` plugin if needed for session typing). Export `useSession`, `signIn`, `signOut`, `forgetPassword`, `resetPassword`, `changePassword`.
+- [x] **`lib/api-client.ts`** — Typed `apiFetch<T>(path, options?)`:
   - Normalizes `{ error, code, details }` into a `ClientApiError` class (`UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `VALIDATION_ERROR`, `POLICY_VIOLATION`, `INTERNAL_ERROR`).
   - Redirects to `/sign-in` on `401`.
   - Handles `204 No Content` (e.g. `DELETE /api/books/:id`) safely without `response.json()` errors.
   - Supports `multipart/form-data` for `POST /api/upload/cover` without forcing `Content-Type: application/json`.
-- [ ] **`lib/types/api.ts`** — Shared response & pagination types:
+- [x] **`lib/types/api.ts`** — Shared response & pagination types:
   - `PaginatedResponse<T>` (`{ data: T[]; meta: { page: number; limit: number; total: number; totalPages: number } }`)
   - Domain DTOs matching Prisma includes (`BookListItem`, `BookDetail`, `BorrowRequestItem`, `LoanItem`, `FineItem`, `StudentListItem`, `NotificationItem`, `AuditLogItem`, `LibrarySettingsDTO`, dashboard analytics DTOs).
-- [ ] **`lib/format.ts`** — Formatting helpers:
+- [x] **`lib/format.ts`** — Formatting helpers:
   - Date/time formatting in `Asia/Dhaka` (`UTC+6`), relative due-date countdown (`Due in 2 days`, `3 days overdue`).
   - Currency formatting (`৳` with `tabular-nums`).
   - Academic year labels (`1st Year`, `2nd Year`, `3rd Year`, `4th Year`).
   - Strict ISO 8601 string serializer (`date.toISOString()`) for endpoints validated by `isoDateSchema`.
-- [ ] **`lib/navigation.ts`** — Role-specific sidebar navigation definitions for `STUDENT`, `EMPLOYEE`, and `ADMIN`.
+- [x] **`lib/navigation.ts`** — Role-specific sidebar navigation definitions for `STUDENT`, `EMPLOYEE`, and `ADMIN`.
 
 ### Phase 3: Shared UI Kit & App Shell (`components/`)
 
