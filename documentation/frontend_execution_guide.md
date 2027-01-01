@@ -1,7 +1,7 @@
 # Frontend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
 **Prerequisite Status:** Backend API & `proxy.ts` complete; `FRONTEND_PRD.md` approved  
-**Target Architecture:** Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, Better-Auth React Client, Zod, TanStack Query, Zustand  
+**Target Architecture:** Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, Better-Auth React Client, Zod, TanStack Query, Zustand, Motion  
 **Companion Docs:** [FRONTEND_PRD.md](./FRONTEND_PRD.md), [BACKEND_PRD.md](./BACKEND_PRD.md), [BACKEND_EXECUTION_GUIDE.md](./BACKEND_EXECUTION_GUIDE.md)
 
 ---
@@ -35,6 +35,10 @@ Resolve the integration items noted in `FRONTEND_PRD.md` Section 8 before buildi
   - Add paginated `GET /api/admin/employees` (`ADMIN` only) returning `EmployeeProfile` + `User` (`id`, `name`, `email`, `status`, `banned`, `createdAt`) if `/admin/employees` includes an employee management table.
 - [x] **UI Dependencies (`package.json`):**
   - Install icon library (e.g. `lucide-react`) and chart library if desired (e.g. `recharts` or lightweight SVG charts) before starting Layer 3.
+- [ ] **Motion Dependency (`package.json`):**
+  - Install `motion` for client-side UI animation and transition primitives.
+  - Import React animation APIs from `motion/react` rather than adding a second animation library.
+  - The dependency is frontend-only and does not require a backend API, Prisma schema, or route-handler change.
 - [x] **Server & Client State Dependencies (`package.json`):**
   - Install `@tanstack/react-query` for API server-state caching, background refetching, loading/error states, mutations, and invalidation.
   - Install `zustand` for small, explicit global client-only state that must be shared across components.
@@ -87,6 +91,14 @@ Create these modules before building any pages:
   - Keep server data, API cache, auth/session state, and URL state out of Zustand.
   - Prefer small stores and selector hooks; avoid storing derived values that TanStack Query already provides.
   - Do not use Zustand as a replacement for React context, component-local state, or Next.js `searchParams` where those are the better fit.
+- [ ] **Motion infrastructure** — Add reusable, accessibility-aware animation primitives for shared UI transitions.
+  - Use `motion/react` components only in Client Components.
+  - Prefer shared motion variants/presets over repeated inline animation settings.
+  - Respect `prefers-reduced-motion`; provide non-animated or reduced-distance alternatives.
+  - Motion must not delay, block, or change the meaning of authentication, validation, destructive confirmations, or server-state updates.
+- [ ] **Motion integration scope** — Apply motion selectively to page entry, cards/lists, drawers/modals, notification popovers, buttons, loading/error transitions, and status changes.
+  - Do not animate every element, continuously loop UI motion, or animate large page regions unnecessarily.
+  - Do not use motion as a substitute for loading, empty, error, focus, or accessibility states.
 - [x] **Student Portal migrated to TanStack Query** — Student overview, catalog, book detail, requests, loans, and fines use TanStack Query for API reads and mutations.
   - Catalog filters and pagination remain URL-owned and are supplied as query variables.
   - Borrow-request and cancel-request mutations invalidate affected request, loan, and overview queries.
@@ -249,6 +261,7 @@ Create `app/(portals)/admin/layout.tsx` calling `requireRole("ADMIN")` wrapped i
 - [x] **Always send ISO-8601 strings with offset** (`date.toISOString()`) for `dueDate`, `expiresAt`, `from`, and `to` query/body params validated by `isoDateSchema`.
 - [x] **Always guard destructive and policy-sensitive actions:** Confirmation dialogs for delete, suspend, reject, cancel, mark-lost, force-return, waive, promote, and typed confirmation + dry run for purge.
 - [x] **Keep Bangla text readable:** Test long Bangla book titles and author names in cards, tables, and narrow mobile viewports (`line-clamp`, `break-words`, proper line-height).
+- [ ] **Keep motion accessible and purposeful:** Respect reduced-motion preferences, avoid continuous decorative loops, and never animate focus or state changes in a way that obscures interaction feedback.
 - [x] **Refresh server state after mutations:** Revalidate/refetch tables and summary cards after every `POST`, `PATCH`, or `DELETE`.
 - [ ] **Use TanStack Query for server state:** Mutations must invalidate or update the relevant queries and active KPI/table summaries. Do not introduce a second server-data cache in Zustand.
 - [ ] **Use Zustand only for shared client state:** Transient UI state may be stored in Zustand when multiple component boundaries need it. Keep API responses, sessions, table filters, pagination, and URL state with TanStack Query, Better-Auth, or Next.js respectively.
@@ -281,3 +294,8 @@ Create `app/(portals)/admin/layout.tsx` calling `requireRole("ADMIN")` wrapped i
 - [x] Graduated purge requires dry run + exact `"PURGE <session>"` confirmation and allows archive download.
 - [x] Mobile (`375px`) and desktop (`1280px+`) layouts have no horizontal overflow or clipped modals.
 - [x] `npm run lint`, `npm run test`, and `npm run build` pass with zero TypeScript or ESLint errors.
+- [ ] Motion verification:
+  - Shared UI transitions run without layout shift or blocked interaction.
+  - Reduced-motion users receive minimal or no animation.
+  - Modals, drawers, popovers, forms, tables, and notifications remain keyboard-accessible while animated.
+  - No server-state mutation or navigation behavior depends on animation completion.

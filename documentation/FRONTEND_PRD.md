@@ -1,7 +1,7 @@
 # Frontend PRD — Bangla Department Library, Rajshahi College
 
 **Version:** 1.0  
-**Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Better-Auth React Client, Zod, TanStack Query, Zustand  
+**Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Better-Auth React Client, Zod, TanStack Query, Zustand, Motion  
 **Scope:** Frontend application (routing, role-based shells, pages, forms, data visualization, API integration, error/loading states, accessibility)  
 **Companion Docs:** [BACKEND_PRD.md](./BACKEND_PRD.md), [BACKEND_EXECUTION_GUIDE.md](./BACKEND_EXECUTION_GUIDE.md)
 
@@ -16,6 +16,7 @@
 - Surface real-time operational visibility via **Admin analytics dashboards** and **Employee desk summaries**.
 - Deliver an uncluttered **in-app notification center** and **announcement composer**.
 - Support **Bangla and English book metadata** (titles, authors, categories) seamlessly with crisp typography and responsive layouts for desktop library desks and student mobile devices.
+- Use restrained, purposeful Motion transitions to improve continuity across page, card, list, modal, drawer, notification, and status transitions without blocking usability or accessibility.
 
 ---
 
@@ -396,6 +397,14 @@ app/
 - **Mutations:** Invalidate or update active TanStack Query resources immediately after mutations (`approve`, `reject`, `return`, `pay`, `waive`, `suspend`, etc.) so KPI counters and tables never display stale counts. Use `router.refresh()` only where Server Component rendering must also be refreshed.
 - **Server-Sent Dates:** Format ISO timestamps in `Asia/Dhaka` (`UTC+6`) or user local timezone consistently, and send strict ISO 8601 strings with offset (`new Date().toISOString()`) for endpoints validated with `isoDateSchema` (`z.string().datetime({ offset: true })`).
 
+### 6.4 Motion & Interaction Design
+- Use the `motion` package through `motion/react` for frontend-only animation and transitions.
+- Apply motion selectively to page/card entry, list additions/removals, modal/drawer open-close, notification popovers, button feedback, loading/error transitions, and status changes.
+- Keep motion subtle and functional; avoid continuous decorative loops, excessive bounce, large moving surfaces, or animations that delay user actions.
+- Respect `prefers-reduced-motion` with reduced or non-animated presentation.
+- Preserve keyboard focus, Escape behavior, screen-reader semantics, and interaction timing while elements are animated.
+- Do not use animation to change API behavior, validation, authorization, navigation, or mutation-completion semantics.
+
 ---
 
 ## 7. Non-Functional Requirements
@@ -405,9 +414,11 @@ app/
   - Tablet/Mobile (`< 1024px`): Slide-out navigation drawer, responsive card-stacked views for student catalog/loans/fines and horizontally scrollable or card-adapted tables for staff operations.
 - **Accessibility (WCAG 2.1 AA target):**
   - Proper `<label>` associations, `aria-invalid` + `aria-describedby` on form errors, keyboard-navigable modals/drawers (Escape to close, focus trap), and non-color-only status indicators (text labels + icons alongside colors).
+  - Honor `prefers-reduced-motion`; do not rely on animation alone for focus, status, errors, or state changes.
 - **Performance:**
   - Use `next/image` (configured for `res.cloudinary.com` in `next.config.ts`) for book covers and user avatars.
   - Debounce text search inputs (300ms) and cancel in-flight fetch requests via `AbortController` on rapid filter changes.
+  - Keep Motion animations lightweight and short; avoid animating large unbounded lists or expensive layout surfaces.
 - **Security:**
   - Never expose `ADMIN` or `EMPLOYEE` UI controls based solely on client state—every protected layout also checks `auth.api.getSession` on the server, and every mutation relies on backend `requireRole`.
   - Never accept or compute authoritative fine amounts on the client; always display server-persisted `Fine.amount`.

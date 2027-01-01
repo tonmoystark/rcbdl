@@ -4,6 +4,8 @@
 **Stack:** Next.js (App Router, Server Actions + Route Handlers), Better-Auth, Zod, PostgreSQL (Neon), Prisma, Nodemailer (Gmail), Cloudinary  
 **Scope:** Backend only (auth, business logic, data access, notifications, cron)
 
+**Frontend Presentation Boundary:** Motion and UI animation belong to the frontend implementation only. They do not require backend endpoints, Prisma fields, API contract changes, or server-side state.
+
 ---
 
 ## 1. Goals

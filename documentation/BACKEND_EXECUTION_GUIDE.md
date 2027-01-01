@@ -3,6 +3,8 @@
 **Prerequisite Status:** Module L complete; backend modules complete  
 **Target Architecture:** Next.js App Router (Server Actions + Route Handlers), Better-Auth, Zod, Prisma, PostgreSQL/Neon
 
+**Frontend Presentation Note:** Motion/UI animation is a frontend concern only. It must not add backend dependencies, alter Route Handlers or Server Actions, or change API response shapes.
+
 ---
 
 ## 1. Golden Rule of Build Order
