@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiFetch } from "@/lib/api-client";
 import { formatDate } from "@/lib/format";
@@ -8,35 +9,32 @@ import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ErrorBanner } from "@/components/ui/feedback";
+import { queryKeys } from "@/lib/query-keys";
 
 type Request = { id: string; status: string; dueDate?: string; rejectionReason?: string; book: { title: string; author: string } };
 
 export default function StudentRequestsPage() {
-  const [requests, setRequests] = useState<Request[]>([]);
   const [tab, setTab] = useState("PENDING");
   const [cancelId, setCancelId] = useState<string | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    void apiFetch<Request[]>("/api/requests/my").then(setRequests).catch((reason: Error) => setError(reason.message));
-  }, []);
-
-  async function cancel() {
-    if (!cancelId) return;
-    try {
-      await apiFetch(`/api/requests/${cancelId}/cancel`, { method: "POST" });
-      setRequests((current) => current.map((item) => item.id === cancelId ? { ...item, status: "CANCELLED" } : item));
+  const queryClient = useQueryClient();
+  const requestsQuery = useQuery({
+    queryKey: queryKeys.requests.all,
+    queryFn: () => apiFetch<Request[]>("/api/requests/my"),
+  });
+  const requests = requestsQuery.data ?? [];
+  const cancelMutation = useMutation({
+    mutationFn: (id: string) => apiFetch(`/api/requests/${id}/cancel`, { method: "POST" }),
+    onSuccess: () => {
       setCancelId(null);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Cancellation failed");
-    }
-  }
+      void queryClient.invalidateQueries({ queryKey: queryKeys.requests.all });
+    },
+  });
 
   const visible = requests.filter((request) => request.status === tab);
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-semibold">My requests</h1>
-      {error && <ErrorBanner message={error} />}
+      {requestsQuery.isError && <ErrorBanner message="Requests could not be loaded." />}
       <div className="flex gap-2 overflow-x-auto">
         {["PENDING", "APPROVED", "FULFILLED", "REJECTED", "CANCELLED", "EXPIRED"].map((status) => (
           <button type="button" key={status} onClick={() => setTab(status)} className={`rounded-full px-3 py-1 text-sm ${tab === status ? "bg-primary text-white" : "bg-surface-muted"}`}>{status}</button>
@@ -52,7 +50,7 @@ export default function StudentRequestsPage() {
           </Card>
         ))}
       </div>
-      <ConfirmDialog open={Boolean(cancelId)} title="Cancel request" description="This pending borrow request will be cancelled." confirmText="Cancel request" onConfirm={cancel} onClose={() => setCancelId(null)} />
+      <ConfirmDialog open={Boolean(cancelId)} title="Cancel request" description="This pending borrow request will be cancelled." confirmText={cancelMutation.isPending ? "Cancelling..." : "Cancel request"} onConfirm={() => cancelId && cancelMutation.mutate(cancelId)} onClose={() => setCancelId(null)} />
     </div>
   );
 }

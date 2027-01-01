@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 
@@ -9,48 +10,54 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { Card } from "@/components/ui/card";
 import { ErrorBanner, Skeleton } from "@/components/ui/feedback";
+import { queryKeys } from "@/lib/query-keys";
 
 type Book = { id: string; title: string; author: string; isbn?: string; publisher?: string; edition?: string; description?: string; coverImage?: string; allowedYears: number[]; copies: Array<{ status: string }> };
 
 export default function BookDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const [book, setBook] = useState<Book | null>(null);
-  const [pendingRequest, setPendingRequest] = useState(false);
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      apiFetch<Book>(`/api/books/${id}`),
-      apiFetch<Array<{ bookId: string; status: string }>>("/api/requests/my"),
-    ]).then(([bookResult, requests]) => {
-      if (!active) return;
-      setBook(bookResult);
-      setPendingRequest(requests.some((request) => request.bookId === id && request.status === "PENDING"));
-    }).catch((reason: Error) => active && setError(reason.message));
-    return () => { active = false; };
-  }, [id]);
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setSubmitting(true);
-    setError("");
-    try {
-      await apiFetch("/api/requests", { method: "POST", body: JSON.stringify({ bookId: id, note: note || undefined }) });
+  const bookQuery = useQuery({
+    queryKey: queryKeys.books.detail(id),
+    queryFn: () => apiFetch<Book>(`/api/books/${id}`),
+  });
+  const requestsQuery = useQuery({
+    queryKey: queryKeys.requests.all,
+    queryFn: () => apiFetch<Array<{ bookId: string; status: string }>>("/api/requests/my"),
+  });
+  const book = bookQuery.data;
+  const pendingRequest = (requestsQuery.data ?? []).some(
+    (request) => request.bookId === id && request.status === "PENDING",
+  );
+  const requestMutation = useMutation({
+    mutationFn: () =>
+      apiFetch("/api/requests", {
+        method: "POST",
+        body: JSON.stringify({ bookId: id, note: note || undefined }),
+      }),
+    onSuccess: () => {
       setOpen(false);
-      setPendingRequest(true);
-    } catch (reason) {
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.requests.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.books.detail(id) }),
+      ]);
+    },
+    onError: (reason) => {
       setError(reason instanceof ClientApiError ? reason.message : "Request failed");
-    } finally {
-      setSubmitting(false);
-    }
+    },
+  });
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    setError("");
+    requestMutation.mutate();
   }
 
-  if (error && !book) return <ErrorBanner message={error} />;
+  if (bookQuery.isError || requestsQuery.isError) return <ErrorBanner message="Book details could not be loaded." />;
   if (!book) return <Skeleton className="h-96" />;
 
   return (
@@ -74,7 +81,7 @@ export default function BookDetailPage() {
           <label className="block text-sm">Note (optional)
             <textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} className="mt-1 min-h-24 w-full rounded-lg border border-border bg-surface p-3" />
           </label>
-          <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button type="submit" disabled={submitting}>{submitting ? "Submitting..." : "Submit request"}</Button></div>
+          <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button type="submit" disabled={requestMutation.isPending}>{requestMutation.isPending ? "Submitting..." : "Submit request"}</Button></div>
         </form>
       </Modal>
     </div>

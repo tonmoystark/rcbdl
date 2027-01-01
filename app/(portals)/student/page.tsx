@@ -1,38 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 
 import { apiFetch } from "@/lib/api-client";
 import { formatDueCountdown, formatDate } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ErrorBanner, Skeleton } from "@/components/ui/feedback";
+import { queryKeys } from "@/lib/query-keys";
 
 export default function StudentOverview() {
-  const [data, setData] = useState<{ loans: unknown[]; requests: unknown[]; fines: { fines: unknown[]; totalUnpaid: number }; notifications: unknown[] } | null>(null);
-  const [error, setError] = useState("");
+  const loansQuery = useQuery({ queryKey: queryKeys.loans.all, queryFn: () => apiFetch<unknown[]>("/api/loans/my") });
+  const requestsQuery = useQuery({ queryKey: queryKeys.requests.all, queryFn: () => apiFetch<unknown[]>("/api/requests/my") });
+  const finesQuery = useQuery({ queryKey: queryKeys.fines.all, queryFn: () => apiFetch<{ fines: unknown[]; totalUnpaid: number }>("/api/fines/my") });
+  const notificationsQuery = useQuery({ queryKey: queryKeys.notifications.unread, queryFn: () => apiFetch<{ data: unknown[] }>("/api/notifications/my?unread=true&limit=5") });
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      apiFetch<unknown[]>("/api/loans/my"),
-      apiFetch<unknown[]>("/api/requests/my"),
-      apiFetch<{ fines: unknown[]; totalUnpaid: number }>("/api/fines/my"),
-      apiFetch<{ data: unknown[] }>("/api/notifications/my?unread=true&limit=5"),
-    ]).then(([loans, requests, fines, notifications]) => {
-      if (active) setData({ loans, requests, fines, notifications: notifications.data });
-    }).catch((reason: Error) => active && setError(reason.message));
-    return () => { active = false; };
-  }, []);
+  if (loansQuery.isError || requestsQuery.isError || finesQuery.isError || notificationsQuery.isError) {
+    return <ErrorBanner message="Student overview could not be loaded." />;
+  }
+  if (loansQuery.isPending || requestsQuery.isPending || finesQuery.isPending || notificationsQuery.isPending) {
+    return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-28" />)}</div>;
+  }
 
-  if (error) return <ErrorBanner message={error} />;
-  if (!data) return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-28" />)}</div>;
-
-  const loans = data.loans as Array<{ id: string; status: string; dueDate: string; book: { title: string } }>;
-  const requests = data.requests as Array<{ id: string; status: string }>;
+  const loans = loansQuery.data as Array<{ id: string; status: string; dueDate: string; book: { title: string } }>;
+  const requests = requestsQuery.data as Array<{ id: string; status: string }>;
   const alerts = loans.filter((loan) => loan.status === "ACTIVE" || loan.status === "OVERDUE");
-  const notifications = data.notifications as Array<{ id: string; title: string; message: string; createdAt: string }>;
+  const notifications = notificationsQuery.data.data as Array<{ id: string; title: string; message: string; createdAt: string }>;
 
   return (
     <div className="space-y-6">
@@ -48,7 +42,7 @@ export default function StudentOverview() {
         {[
           ["Active loans", alerts.length],
           ["Pending requests", requests.filter((item) => item.status === "PENDING").length],
-          ["Unpaid fines", `৳${data.fines.totalUnpaid.toFixed(2)}`],
+          ["Unpaid fines", `৳${finesQuery.data.totalUnpaid.toFixed(2)}`],
           ["Unread notifications", notifications.length],
         ].map(([label, value]) => (
           <Card key={label}><p className="text-sm text-neutral">{label}</p><p className="mt-2 text-2xl font-semibold">{value}</p></Card>

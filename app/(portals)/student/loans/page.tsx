@@ -1,21 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import { apiFetch } from "@/lib/api-client";
 import { formatDate, formatDueCountdown } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ErrorBanner } from "@/components/ui/feedback";
+import { queryKeys } from "@/lib/query-keys";
 
 type Loan = { id: string; status: string; dueDate: string; extensions: number; copy: { accessionNo: string }; book: { title: string; author: string }; fine?: { amount: number; status: string } | null };
 
 export default function StudentLoansPage() {
-  const [loans, setLoans] = useState<Loan[]>([]);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    void apiFetch<Loan[]>("/api/loans/my").then(setLoans).catch((reason: Error) => setError(reason.message));
-  }, []);
+  const loansQuery = useQuery({
+    queryKey: queryKeys.loans.all,
+    queryFn: () => apiFetch<Loan[]>("/api/loans/my"),
+  });
+  const loans = loansQuery.data ?? [];
   const current = loans.filter((loan) => ["ACTIVE", "OVERDUE"].includes(loan.status));
   const history = loans.filter((loan) => ["RETURNED", "LOST"].includes(loan.status));
 
@@ -25,5 +26,5 @@ export default function StudentLoansPage() {
     ))}</div></section>;
   }
 
-  return <div className="space-y-6">{error && <ErrorBanner message={error} />}<h1 className="text-2xl font-semibold">My loans</h1>{section("Current", current)}{section("History", history)}</div>;
+  return <div className="space-y-6">{loansQuery.isError && <ErrorBanner message="Loans could not be loaded." />}<h1 className="text-2xl font-semibold">My loans</h1>{section("Current", current)}{section("History", history)}</div>;
 }

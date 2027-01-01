@@ -87,6 +87,10 @@ Create these modules before building any pages:
   - Keep server data, API cache, auth/session state, and URL state out of Zustand.
   - Prefer small stores and selector hooks; avoid storing derived values that TanStack Query already provides.
   - Do not use Zustand as a replacement for React context, component-local state, or Next.js `searchParams` where those are the better fit.
+- [x] **Student Portal migrated to TanStack Query** — Student overview, catalog, book detail, requests, loans, and fines use TanStack Query for API reads and mutations.
+  - Catalog filters and pagination remain URL-owned and are supplied as query variables.
+  - Borrow-request and cancel-request mutations invalidate affected request, loan, and overview queries.
+  - Zustand remains unnecessary for these server-owned data flows.
 - [x] **Notification components migrated to TanStack Query** — `NotificationBell` and `NotificationInbox` use `useQuery` for reads and `useMutation` for mark-read actions.
   - Notification queries use centralized keys from `lib/query-keys.ts`.
   - Mark-read mutations invalidate the shared notification query scope so unread counts and inbox data stay synchronized.
