@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 
 import { apiFetch } from "@/lib/api-client";
 import { Card } from "@/components/ui/card";
 import { ErrorBanner, Skeleton } from "@/components/ui/feedback";
+import { queryKeys } from "@/lib/query-keys";
 
 const links = [
   ["Books", "/admin/books"],
@@ -23,38 +24,27 @@ const links = [
 ];
 
 export default function AdminOverview() {
-  const [summary, setSummary] = useState<Record<string, number> | null>(null);
-  const [yearWise, setYearWise] = useState<Array<{ year: number; count: number }>>([]);
-  const [categoryWise, setCategoryWise] = useState<Array<{ category: string; count: number }>>([]);
-  const [topBooks, setTopBooks] = useState<Array<{ title: string; borrowCount: number }>>([]);
-  const [fines, setFines] = useState<Array<{ name: string; value: number }>>([]);
-  const [overdue, setOverdue] = useState<Array<{ id: string; dueDate: string; student: { user: { name: string } }; book: { title: string } }>>([]);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    Promise.all([
-      apiFetch<Record<string, number>>("/api/admin/dashboard/summary"),
-      apiFetch<Record<number, number>>("/api/admin/dashboard/year-wise"),
-      apiFetch<Array<{ category: string; count: number }>>("/api/admin/dashboard/category-wise"),
-      apiFetch<Array<{ title: string; borrowCount: number }>>("/api/admin/dashboard/top-books?limit=5"),
-      apiFetch<{ collected: number; unpaid: number; waived: number }>("/api/admin/dashboard/fines"),
-      apiFetch<Array<{ id: string; dueDate: string; student: { user: { name: string } }; book: { title: string } }>>("/api/admin/dashboard/overdue-list"),
-    ]).then(([summaryResult, yearResult, categoryResult, bookResult, fineResult, overdueResult]) => {
-      setSummary(summaryResult);
-      setYearWise(Object.entries(yearResult).map(([year, count]) => ({ year: Number(year), count })));
-      setCategoryWise(categoryResult);
-      setTopBooks(bookResult);
-      setFines([
-        { name: "Collected", value: fineResult.collected },
-        { name: "Unpaid", value: fineResult.unpaid },
-        { name: "Waived", value: fineResult.waived },
-      ]);
-      setOverdue(overdueResult);
-    }).catch((reason: Error) => setError(reason.message));
-  }, []);
+  const summaryQuery = useQuery({ queryKey: [...queryKeys.analytics.all, "summary"], queryFn: () => apiFetch<Record<string, number>>("/api/admin/dashboard/summary") });
+  const yearQuery = useQuery({ queryKey: [...queryKeys.analytics.all, "year-wise"], queryFn: () => apiFetch<Record<number, number>>("/api/admin/dashboard/year-wise") });
+  const categoryQuery = useQuery({ queryKey: [...queryKeys.analytics.all, "category-wise"], queryFn: () => apiFetch<Array<{ category: string; count: number }>>("/api/admin/dashboard/category-wise") });
+  const topBooksQuery = useQuery({ queryKey: [...queryKeys.analytics.all, "top-books"], queryFn: () => apiFetch<Array<{ title: string; borrowCount: number }>>("/api/admin/dashboard/top-books?limit=5") });
+  const finesQuery = useQuery({ queryKey: [...queryKeys.analytics.all, "fines"], queryFn: () => apiFetch<{ collected: number; unpaid: number; waived: number }>("/api/admin/dashboard/fines") });
+  const overdueQuery = useQuery({ queryKey: [...queryKeys.analytics.all, "overdue"], queryFn: () => apiFetch<Array<{ id: string; dueDate: string; student: { user: { name: string } }; book: { title: string } }>>("/api/admin/dashboard/overdue-list") });
+  const summary = summaryQuery.data;
+  const yearWise = yearQuery.data ? Object.entries(yearQuery.data).map(([year, count]) => ({ year: Number(year), count })) : [];
+  const categoryWise = categoryQuery.data ?? [];
+  const topBooks = topBooksQuery.data ?? [];
+  const fines = finesQuery.data ? [
+    { name: "Collected", value: finesQuery.data.collected },
+    { name: "Unpaid", value: finesQuery.data.unpaid },
+    { name: "Waived", value: finesQuery.data.waived },
+  ] : [];
+  const overdue = overdueQuery.data ?? [];
+  const error = [summaryQuery, yearQuery, categoryQuery, topBooksQuery, finesQuery, overdueQuery].some((query) => query.isError);
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-semibold">Administration</h1>
-      {error && <ErrorBanner message={error} />}
+      {error && <ErrorBanner message="Analytics could not be loaded." />}
       {!summary && !error && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 7 }, (_, index) => <Skeleton key={index} className="h-24" />)}</div>}
       {summary && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Object.entries(summary).map(([label, value]) => <Card key={label}><p className="text-sm text-neutral">{label.replaceAll(/([A-Z])/g, " $1")}</p><p className="mt-2 text-2xl font-semibold">{value}</p></Card>)}</div>}
       <div className="grid gap-4 lg:grid-cols-2">

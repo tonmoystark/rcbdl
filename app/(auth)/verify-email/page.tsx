@@ -1,21 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 export default function VerifyEmailPage() {
   const token = useSearchParams().get("token");
-  const [state, setState] = useState<"pending" | "success" | "error">(
-    token ? "pending" : "error",
-  );
-
-  useEffect(() => {
-    if (!token) return;
-    void fetch(`/api/auth/verify-email?token=${encodeURIComponent(token)}`)
-      .then((response) => setState(response.ok ? "success" : "error"))
-      .catch(() => setState("error"));
-  }, [token]);
+  const verificationQuery = useQuery({
+    queryKey: ["library", "auth", "verify-email", token],
+    enabled: Boolean(token),
+    queryFn: async () => {
+      const response = await fetch(`/api/auth/verify-email?token=${encodeURIComponent(token ?? "")}`);
+      if (!response.ok) throw new Error("Email verification failed");
+    },
+  });
+  const state = !token || verificationQuery.isError ? "error" : verificationQuery.isPending ? "pending" : "success";
 
   return (
     <div className="text-center text-sm">

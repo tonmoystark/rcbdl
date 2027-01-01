@@ -50,4 +50,18 @@ export const queryKeys = {
   analytics: {
     all: ["library", "analytics"] as const,
   },
+  audit: {
+    all: ["library", "audit"] as const,
+    list: (filters: PaginationFilters & Record<string, unknown>) =>
+      ["library", "audit", "list", filters] as const,
+  },
+  announcements: {
+    all: ["library", "announcements"] as const,
+  },
+  promotions: {
+    all: ["library", "promotions"] as const,
+  },
+  graduated: {
+    all: ["library", "graduated"] as const,
+  },
 };
