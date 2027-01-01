@@ -44,11 +44,11 @@ Resolve the integration items noted in `FRONTEND_PRD.md` Section 8 before buildi
 
 ### Phase 1: Design Tokens, Typography & Global Styles
 
-- [ ] Update [app/layout.tsx](../app/layout.tsx):
+- [x] Update [app/layout.tsx](../app/layout.tsx):
   - Set `<title>` / metadata for **Bangla Department Library — Rajshahi College**.
   - Load `Geist`, `Geist_Mono`, and a Bengali script font (`Noto_Sans_Bengali` or `Hind_Siliguri`) via `next/font/google`.
   - Expose font CSS variables on `<html>` so Bangla book titles/authors render cleanly alongside Latin UI.
-- [ ] Update [app/globals.css](../app/globals.css):
+- [x] Update [app/globals.css](../app/globals.css):
   - Define Tailwind v4 `@theme inline` tokens for the scholarly archive palette:
     - Surface & background (`#FAF8F5` warm parchment, `#FFFFFF` card, dark mode equivalents)
     - Primary emerald (`#0F5132`), hover/soft tints
