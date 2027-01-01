@@ -120,24 +120,24 @@ Create these modules before building any pages:
 
 Create `app/(portals)/student/layout.tsx` calling server-side `requireRole("STUDENT")` (redirecting on failure) wrapped in `PortalShell`.
 
-- [ ] **`/student` (Overview):**
+- [x] **`/student` (Overview):**
   - Parallel fetch of `GET /api/loans/my`, `GET /api/requests/my`, `GET /api/fines/my`, `GET /api/notifications/my?unread=true&limit=5`.
   - Render Borrow Eligibility banner, 4 KPI summary cards, due-soon/overdue loan alerts, and recent unread notifications.
-- [ ] **`/student/catalog` (Year-Filtered Catalog):**
+- [x] **`/student/catalog` (Year-Filtered Catalog):**
   - URL-synced filters (`search`, `category`, `availability`, `page`, `limit`) calling `GET /api/books`.
   - Display "Academic Year {N}" context pill, cover thumbnails with typographic fallback, availability count, and pagination.
-- [ ] **`/student/catalog/[id]` (Book Detail & Borrow Request):**
+- [x] **`/student/catalog/[id]` (Book Detail & Borrow Request):**
   - Fetch `GET /api/books/:id` and `GET /api/requests/my` (to detect existing `PENDING` request for this book).
   - Handle `403 FORBIDDEN` cleanly if book is outside student's `allowedYears`.
   - Borrow Request modal submitting `POST /api/requests` (`{ bookId, note? }`) and surfacing backend `POLICY_VIOLATION` / `CONFLICT` messages inline.
-- [ ] **`/student/requests` (My Requests):**
+- [x] **`/student/requests` (My Requests):**
   - Fetch `GET /api/requests/my`, client-side status tabs (`PENDING`, `APPROVED`, `FULFILLED`, `REJECTED`, `CANCELLED`, `EXPIRED`), show `dueDate` on approved and `rejectionReason` on rejected.
   - Cancel action on `PENDING` requests via `POST /api/requests/:id/cancel` + confirm dialog.
-- [ ] **`/student/loans` (My Loans):**
+- [x] **`/student/loans` (My Loans):**
   - Fetch `GET /api/loans/my`; split into Current (`ACTIVE`, `OVERDUE`) and History (`RETURNED`, `LOST`), showing copy `accessionNo`, `dueDate`, overdue days, `extensions`, and linked `fine`.
-- [ ] **`/student/fines` (My Fines):**
+- [x] **`/student/fines` (My Fines):**
   - Fetch `GET /api/fines/my`; prominent `totalUnpaid` banner with desk payment instructions + itemized fine table.
-- [ ] **`/student/notifications`:** Mount `NotificationInbox`.
+- [x] **`/student/notifications`:** Mount `NotificationInbox`.
 
 ### Module 2 — Employee Desk (`/employee/*`)
 
