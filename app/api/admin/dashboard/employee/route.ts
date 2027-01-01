@@ -6,7 +6,7 @@ import { apiErrorResponse } from "@/lib/api-errors";
 
 export async function GET() {
   try {
-    await requireRole("EMPLOYEE");
+    await requireRole("EMPLOYEE", "ADMIN");
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
     const startOfTomorrow = new Date(startOfToday);

@@ -143,24 +143,24 @@ Create `app/(portals)/student/layout.tsx` calling server-side `requireRole("STUD
 
 Create `app/(portals)/employee/layout.tsx` allowing `EMPLOYEE` and `ADMIN` wrapped in `PortalShell`.
 
-- [ ] **`/employee` (Desk Overview):**
+- [x] **`/employee` (Desk Overview):**
   - Fetch `GET /api/admin/dashboard/employee` (`pendingRequests`, `overdueLoans`, `todayReturns`).
   - Render 3 metric cards + actionable Overdue Loans table with quick Return / Mark Lost triggers.
-- [ ] **`/employee/requests` (Request Queue):**
+- [x] **`/employee/requests` (Request Queue):**
   - URL-synced filters (`status`, `year`, `session`, `page`) calling `GET /api/requests`.
   - **Approve Modal:** Fetch `GET /api/settings` (enforce `dueDate <= now + maxLoanDays`) + `GET /api/books/:bookId` (optional `AVAILABLE` `copyId` picker). Submit `POST /api/requests/:id/approve`; handle `409 CONFLICT` race conditions gracefully.
   - **Reject Modal:** Required `reason` (1–300 chars) → `POST /api/requests/:id/reject`.
   - *(Optional if separate handover step is used)* Fulfill action → `POST /api/requests/:id/fulfill`.
-- [ ] **`/employee/loans` (Loans Desk):**
+- [x] **`/employee/loans` (Loans Desk):**
   - URL-synced filters (`status`, `studentId`, `overdue`, `page`) calling `GET /api/loans`.
   - **Return Modal:** Condition radio/select (`good`, `fair`, `poor`, `lost`), informational fine preview based on `LibrarySettings`, submit `POST /api/loans/:id/return`.
   - **Extend Modal:** `days` input capped at `settings.extensionDays`; disabled when `loan.extensions >= settings.maxExtensions` → `POST /api/loans/:id/extend`.
   - **Mark Lost Modal:** Optional `replacementCost` → `POST /api/loans/:id/mark-lost`.
-- [ ] **`/employee/fines` (Fines Desk):**
+- [x] **`/employee/fines` (Fines Desk):**
   - URL-synced filters (`status`, `studentId`, `page`) calling `GET /api/fines`.
   - **Record Payment Dialog:** Confirm manual desk settlement → `POST /api/fines/:id/pay`.
-- [ ] **`/employee/catalog`:** Read-only full catalog (`GET /api/books`, `GET /api/books/:id`) with copy-level status visibility.
-- [ ] **`/employee/notifications`:** Mount `NotificationInbox`.
+- [x] **`/employee/catalog`:** Read-only full catalog (`GET /api/books`, `GET /api/books/:id`) with copy-level status visibility.
+- [x] **`/employee/notifications`:** Mount `NotificationInbox`.
 
 ### Module 3 — Admin Core Operations (`/admin/*`)
 
