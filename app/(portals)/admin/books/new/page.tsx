@@ -3,11 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { apiFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { ErrorBanner } from "@/components/ui/feedback";
+import { queryKeys } from "@/lib/query-keys";
 
 export default function NewBookPage() {
   const router = useRouter();
@@ -22,29 +24,40 @@ export default function NewBookPage() {
   const [copies, setCopies] = useState([""]);
   const [cover, setCover] = useState("");
   const [error, setError] = useState("");
+  const queryClient = useQueryClient();
+  const uploadMutation = useMutation({
+    mutationFn: (file: File) => {
+      const form = new FormData();
+      form.append("file", file);
+      return apiFetch<{ url: string }>("/api/upload/cover", { method: "POST", body: form });
+    },
+    onSuccess: (response) => setCover(response.url),
+    onError: (reason) => setError(reason instanceof Error ? reason.message : "Upload failed"),
+  });
+  const createMutation = useMutation({
+    mutationFn: () =>
+      apiFetch("/api/books", {
+        method: "POST",
+        body: JSON.stringify({ title, author, isbn: isbn || undefined, publisher: publisher || undefined, edition: edition || undefined, category: category || undefined, description: description || undefined, coverImage: cover || undefined, allowedYears: years, copies: copies.filter(Boolean).map((accessionNo) => ({ accessionNo })) }),
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.books.all });
+      router.push("/admin/books");
+    },
+    onError: (reason) => setError(reason instanceof Error ? reason.message : "Book creation failed"),
+  });
 
   async function upload(file?: File) {
     if (!file) return;
     setError("");
     if (!file.type.startsWith("image/") || file.size > 2 * 1024 * 1024) return setError("Cover must be an image smaller than 2MB.");
-    const form = new FormData(); form.append("file", file);
-    try {
-      const response = await apiFetch<{ url: string }>("/api/upload/cover", { method: "POST", body: form });
-      setCover(response.url);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Upload failed");
-    }
+    uploadMutation.mutate(file);
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError("");
-    try {
-      await apiFetch("/api/books", { method: "POST", body: JSON.stringify({ title, author, isbn: isbn || undefined, publisher: publisher || undefined, edition: edition || undefined, category: category || undefined, description: description || undefined, coverImage: cover || undefined, allowedYears: years, copies: copies.filter(Boolean).map((accessionNo) => ({ accessionNo })) }) });
-      router.push("/admin/books");
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Book creation failed");
-    }
+    createMutation.mutate();
   }
 
   return (
@@ -56,7 +69,7 @@ export default function NewBookPage() {
       <fieldset><legend className="text-sm font-medium">Allowed academic years</legend><div className="mt-2 flex gap-4">{[1,2,3,4].map((year) => <label key={year} className="flex gap-2"><input type="checkbox" checked={years.includes(year)} onChange={(event) => setYears((current) => event.target.checked ? [...current, year] : current.filter((item) => item !== year))} />{year}</label>)}</div></fieldset>
       <label className="block text-sm">Cover image<input type="file" accept="image/*" onChange={(event) => upload(event.target.files?.[0])} className="mt-1 block" /></label>{cover && <div className="relative h-48 w-36"><Image src={cover} alt="Cover preview" fill sizes="144px" className="rounded object-cover" /></div>}
       <fieldset><legend className="text-sm font-medium">Initial copies</legend><div className="mt-2 space-y-2">{copies.map((copy, index) => <Input key={index} id={`copy-${index}`} label={`Accession number ${index + 1}`} value={copy} onChange={(event) => setCopies((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} />)}<Button type="button" variant="secondary" onClick={() => setCopies((current) => [...current, ""])}>Add copy</Button></div></fieldset>
-      <Button type="submit">Create book</Button>
+      <Button type="submit" disabled={createMutation.isPending || uploadMutation.isPending}>{createMutation.isPending ? "Creating..." : "Create book"}</Button>
     </form>
   );
 }

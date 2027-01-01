@@ -99,6 +99,7 @@ Create these modules before building any pages:
   - URL filters and pagination remain query variables.
   - Request, loan, fine, and dashboard mutations invalidate affected server-state scopes.
   - Shared notification components continue to use their centralized notification query keys.
+- [x] **Admin core operations migrated to TanStack Query** — Admin books, students, employees, request/loan/fine desks, and settings now use TanStack Query for API reads and mutations.
 
 ### Phase 3: Shared UI Kit & App Shell (`components/`)
 
