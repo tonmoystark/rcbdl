@@ -192,26 +192,26 @@ Create `app/(portals)/admin/layout.tsx` calling `requireRole("ADMIN")` wrapped i
 
 ### Module 4 — Admin Lifecycle, Governance & Analytics
 
-- [ ] **Academic Promotions (`/admin/promotions`):**
+- [x] **Academic Promotions (`/admin/promotions`):**
   - Configure `session`, `mode` (`FULL` | `SINGLE_YEAR`), `fromYear` → run `POST /api/admin/promotions/preview`.
   - Render transition counts (`1→2`, `2→3`, `3→4`, `4→GRADUATED`) and Blocked Students table.
   - Configure `graduateFourth` & `overrideOverdue` → execute `POST /api/admin/promotions/execute` with confirmation.
   - Display Promotion Batch History (`GET /api/admin/promotions`) with modal JSON `snapshot` viewer.
-- [ ] **Graduated Purge (`/admin/graduated`):**
+- [x] **Graduated Purge (`/admin/graduated`):**
   - Require `session` filter → fetch `GET /api/admin/graduated?session=...` showing eligible vs blocked graduates.
   - Enforce 3-step purge flow:
     1. Run Dry Run (`POST /api/admin/graduated/purge` with `dryRun: true`).
     2. Offer client-side JSON/CSV snapshot download from dry-run response.
     3. Unlock Purge button only when typed input matches `"PURGE <session>"` → submit `dryRun: false`.
-- [ ] **Announcements (`/admin/announcements`):**
+- [x] **Announcements (`/admin/announcements`):**
   - Composer form (`title`, `body`, optional `roleTarget`, optional `yearTarget`, optional `expiresAt`) → `POST /api/admin/announcements`.
   - Sent announcements table (`GET /api/admin/announcements`).
-- [ ] **Audit Logs (`/admin/audit`):**
+- [x] **Audit Logs (`/admin/audit`):**
   - Filterable table (`actorId`, `action`, `entityType`, `from`, `to`, `page`) calling `GET /api/admin/audit` + expandable JSON `metadata` drawer.
-- [ ] **Admin Analytics Dashboard (`/admin`):**
+- [x] **Admin Analytics Dashboard (`/admin`):**
   - Fetch summary (`summary`), borrow charts (`year-wise` with `from`/`to`, `category-wise`), `top-books`, `fines` breakdown (`from`/`to`), and `overdue-list` (top 20).
   - Ensure empty states render cleanly when zero loans/fines exist.
-- [ ] **`/admin/notifications`:** Mount `NotificationInbox`.
+- [x] **`/admin/notifications`:** Mount `NotificationInbox`.
 
 ---
 
