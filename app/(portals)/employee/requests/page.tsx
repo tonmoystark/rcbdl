@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { apiFetch } from "@/lib/api-client";
@@ -10,14 +11,13 @@ import { Modal } from "@/components/ui/modal";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DataTable, Pagination } from "@/components/ui/data-table";
 import { ErrorBanner } from "@/components/ui/feedback";
+import { queryKeys } from "@/lib/query-keys";
 
 type Request = { id: string; status: string; student: { academicYear: number; session: string; user: { name: string } }; book: { id: string; title: string }; dueDate?: string };
 
 export default function EmployeeRequestsPage() {
   const router = useRouter();
   const params = useSearchParams();
-  const [requests, setRequests] = useState<Request[]>([]);
-  const [meta, setMeta] = useState({ page: 1, totalPages: 1 });
   const [active, setActive] = useState<Request | null>(null);
   const [mode, setMode] = useState<"approve" | "reject" | null>(null);
   const [dueDate, setDueDate] = useState("");
@@ -25,13 +25,14 @@ export default function EmployeeRequestsPage() {
   const [reason, setReason] = useState("");
   const [copies, setCopies] = useState<Array<{ id: string; accessionNo: string; status: string }>>([]);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const query = new URLSearchParams(params);
-    apiFetch<PaginatedResponse<Request>>(`/api/requests?${query}`)
-      .then((response) => { setRequests(response.data); setMeta({ page: response.meta.page, totalPages: response.meta.totalPages }); })
-      .catch((reason: Error) => setError(reason.message));
-  }, [params]);
+  const queryClient = useQueryClient();
+  const query = new URLSearchParams(params);
+  const requestsQuery = useQuery({
+    queryKey: queryKeys.requests.list(Object.fromEntries(query)),
+    queryFn: () => apiFetch<PaginatedResponse<Request>>(`/api/requests?${query}`),
+  });
+  const requests = requestsQuery.data?.data ?? [];
+  const meta = requestsQuery.data?.meta ?? { page: 1, totalPages: 1 };
 
   async function openAction(request: Request, nextMode: "approve" | "reject") {
     setActive(request);
@@ -51,21 +52,29 @@ export default function EmployeeRequestsPage() {
     }
   }
 
-  async function submit(event: FormEvent) {
+  const actionMutation = useMutation({
+    mutationFn: ({ requestId, action }: { requestId: string; action: "approve" | "reject" }) =>
+      apiFetch(`/api/requests/${requestId}/${action}`, {
+        method: "POST",
+        body: JSON.stringify(action === "approve" ? { dueDate: new Date(dueDate).toISOString(), copyId: copyId || undefined } : { reason }),
+      }),
+    onSuccess: () => {
+      setMode(null);
+      setActive(null);
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.requests.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.loans.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all }),
+      ]);
+    },
+    onError: (reason) => setError(reason instanceof Error ? reason.message : "Action failed"),
+  });
+
+  function submit(event: FormEvent) {
     event.preventDefault();
     if (!active || !mode) return;
     setError("");
-    try {
-      await apiFetch(`/api/requests/${active.id}/${mode}`, {
-        method: "POST",
-        body: JSON.stringify(mode === "approve" ? { dueDate: new Date(dueDate).toISOString(), copyId: copyId || undefined } : { reason }),
-      });
-      setMode(null);
-      setActive(null);
-      setRequests((current) => current.filter((item) => item.id !== active.id));
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Action failed");
-    }
+    actionMutation.mutate({ requestId: active.id, action: mode });
   }
 
   function filter(name: string, value: string) {
@@ -78,7 +87,7 @@ export default function EmployeeRequestsPage() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-semibold">Request queue</h1>
-      {error && <ErrorBanner message={error} />}
+      {(error || requestsQuery.isError) && <ErrorBanner message={error || "Requests could not be loaded."} />}
       <div className="grid gap-3 sm:grid-cols-3">
         <select aria-label="Status" value={params.get("status") ?? ""} onChange={(event) => filter("status", event.target.value)} className="rounded-lg border border-border bg-surface px-3 py-2"><option value="">All statuses</option>{["PENDING","APPROVED","FULFILLED","REJECTED","CANCELLED","EXPIRED"].map((status) => <option key={status}>{status}</option>)}</select>
         <input aria-label="Academic year" value={params.get("year") ?? ""} onChange={(event) => filter("year", event.target.value)} placeholder="Academic year" className="rounded-lg border border-border bg-surface px-3 py-2" />
@@ -99,7 +108,7 @@ export default function EmployeeRequestsPage() {
             <label className="block text-sm">Due date<input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} required className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2" /></label>
             <label className="block text-sm">Copy<select value={copyId} onChange={(event) => setCopyId(event.target.value)} className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2"><option value="">Assign automatically</option>{copies.map((copy) => <option key={copy.id} value={copy.id}>{copy.accessionNo}</option>)}</select></label>
           </> : <label className="block text-sm">Reason<textarea value={reason} onChange={(event) => setReason(event.target.value)} minLength={1} maxLength={300} required className="mt-1 min-h-24 w-full rounded-lg border border-border bg-surface p-3" /></label>}
-          <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setMode(null)}>Cancel</Button><Button type="submit">{mode === "approve" ? "Approve" : "Reject"}</Button></div>
+          <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setMode(null)}>Cancel</Button><Button type="submit" disabled={actionMutation.isPending}>{actionMutation.isPending ? "Saving..." : mode === "approve" ? "Approve" : "Reject"}</Button></div>
         </form>
       </Modal>
     </div>

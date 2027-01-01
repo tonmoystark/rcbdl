@@ -95,6 +95,10 @@ Create these modules before building any pages:
   - Notification queries use centralized keys from `lib/query-keys.ts`.
   - Mark-read mutations invalidate the shared notification query scope so unread counts and inbox data stay synchronized.
   - Zustand is not required for notification state because all notification data is server state.
+- [x] **Employee Portal migrated to TanStack Query** — Employee overview, request queue, loans desk, fines desk, catalog, and book detail use TanStack Query for API reads and mutations.
+  - URL filters and pagination remain query variables.
+  - Request, loan, fine, and dashboard mutations invalidate affected server-state scopes.
+  - Shared notification components continue to use their centralized notification query keys.
 
 ### Phase 3: Shared UI Kit & App Shell (`components/`)
 

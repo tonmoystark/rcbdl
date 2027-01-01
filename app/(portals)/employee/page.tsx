@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { apiFetch } from "@/lib/api-client";
 import { formatDate } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 import { ErrorBanner, Skeleton } from "@/components/ui/feedback";
+import { queryKeys } from "@/lib/query-keys";
 
 type Dashboard = {
   pendingRequests: number;
@@ -15,19 +16,14 @@ type Dashboard = {
 };
 
 export default function EmployeeOverview() {
-  const [data, setData] = useState<Dashboard | null>(null);
-  const [error, setError] = useState("");
+  const dashboardQuery = useQuery({
+    queryKey: queryKeys.analytics.all,
+    queryFn: () => apiFetch<Dashboard>("/api/admin/dashboard/employee"),
+  });
 
-  useEffect(() => {
-    let active = true;
-    apiFetch<Dashboard>("/api/admin/dashboard/employee")
-      .then((response) => active && setData(response))
-      .catch((reason: Error) => active && setError(reason.message));
-    return () => { active = false; };
-  }, []);
-
-  if (error) return <ErrorBanner message={error} />;
-  if (!data) return <Skeleton className="h-64" />;
+  if (dashboardQuery.isError) return <ErrorBanner message="Employee desk could not be loaded." />;
+  if (dashboardQuery.isPending) return <Skeleton className="h-64" />;
+  const data = dashboardQuery.data;
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Employee desk</h1>

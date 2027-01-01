@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { apiFetch } from "@/lib/api-client";
@@ -11,6 +12,7 @@ import { Modal } from "@/components/ui/modal";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DataTable, Pagination } from "@/components/ui/data-table";
 import { ErrorBanner } from "@/components/ui/feedback";
+import { queryKeys } from "@/lib/query-keys";
 
 type Loan = { id: string; status: string; dueDate: string; extensions: number; student: { user: { name: string } }; book: { title: string }; copy: { accessionNo: string } };
 type Settings = { maxExtensions: number; extensionDays: number; finePerDay: number; gracePeriodDays: number };
@@ -18,25 +20,25 @@ type Settings = { maxExtensions: number; extensionDays: number; finePerDay: numb
 export default function EmployeeLoansPage() {
   const router = useRouter();
   const params = useSearchParams();
-  const [loans, setLoans] = useState<Loan[]>([]);
-  const [meta, setMeta] = useState({ page: 1, totalPages: 1 });
-  const [settings, setSettings] = useState<Settings | null>(null);
   const [active, setActive] = useState<Loan | null>(null);
   const [mode, setMode] = useState<"return" | "extend" | "lost" | null>(null);
   const [condition, setCondition] = useState("good");
   const [days, setDays] = useState("1");
   const [replacementCost, setReplacementCost] = useState("");
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const query = new URLSearchParams(params);
-    Promise.all([
-      apiFetch<PaginatedResponse<Loan>>(`/api/loans?${query}`),
-      apiFetch<Settings>("/api/settings"),
-    ]).then(([response, policy]) => {
-      setLoans(response.data); setMeta({ page: response.meta.page, totalPages: response.meta.totalPages }); setSettings(policy);
-    }).catch((reason: Error) => setError(reason.message));
-  }, [params]);
+  const queryClient = useQueryClient();
+  const query = new URLSearchParams(params);
+  const loansQuery = useQuery({
+    queryKey: queryKeys.loans.list(Object.fromEntries(query)),
+    queryFn: () => apiFetch<PaginatedResponse<Loan>>(`/api/loans?${query}`),
+  });
+  const settingsQuery = useQuery({
+    queryKey: ["library", "settings"],
+    queryFn: () => apiFetch<Settings>("/api/settings"),
+  });
+  const loans = loansQuery.data?.data ?? [];
+  const meta = loansQuery.data?.meta ?? { page: 1, totalPages: 1 };
+  const settings = settingsQuery.data ?? null;
 
   function filter(name: string, value: string) {
     const query = new URLSearchParams(params);
@@ -45,24 +47,35 @@ export default function EmployeeLoansPage() {
     router.push(`/employee/loans?${query}`);
   }
 
-  async function submit(event: FormEvent) {
+  const actionMutation = useMutation({
+    mutationFn: () => {
+      if (!active || !mode) throw new Error("No loan action selected");
+      const body = mode === "return" ? { condition } : mode === "extend" ? { days: Number(days) } : { replacementCost: replacementCost ? Number(replacementCost) : undefined };
+      return apiFetch(`/api/loans/${active.id}/${mode === "lost" ? "mark-lost" : mode}`, { method: "POST", body: JSON.stringify(body) });
+    },
+    onSuccess: () => {
+      setMode(null);
+      setActive(null);
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.loans.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.fines.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all }),
+      ]);
+    },
+    onError: (reason) => setError(reason instanceof Error ? reason.message : "Action failed"),
+  });
+
+  function submit(event: FormEvent) {
     event.preventDefault();
     if (!active || !mode) return;
     setError("");
-    const body = mode === "return" ? { condition } : mode === "extend" ? { days: Number(days) } : { replacementCost: replacementCost ? Number(replacementCost) : undefined };
-    try {
-      await apiFetch(`/api/loans/${active.id}/${mode === "lost" ? "mark-lost" : mode}`, { method: "POST", body: JSON.stringify(body) });
-      setMode(null); setActive(null);
-      setLoans((current) => current.filter((loan) => loan.id !== active.id));
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Action failed");
-    }
+    actionMutation.mutate();
   }
 
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-semibold">Loans desk</h1>
-      {error && <ErrorBanner message={error} />}
+      {(error || loansQuery.isError || settingsQuery.isError) && <ErrorBanner message={error || "Loans or policy settings could not be loaded."} />}
       <div className="grid gap-3 sm:grid-cols-3">
         <select aria-label="Status" value={params.get("status") ?? ""} onChange={(event) => filter("status", event.target.value)} className="rounded-lg border border-border bg-surface px-3 py-2"><option value="">All statuses</option>{["ACTIVE","OVERDUE","RETURNED","LOST"].map((status) => <option key={status}>{status}</option>)}</select>
         <input aria-label="Student ID" value={params.get("studentId") ?? ""} onChange={(event) => filter("studentId", event.target.value)} placeholder="Student ID" className="rounded-lg border border-border bg-surface px-3 py-2" />
@@ -82,7 +95,7 @@ export default function EmployeeLoansPage() {
           {mode === "return" && <label className="block text-sm">Book condition<select value={condition} onChange={(event) => setCondition(event.target.value)} className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2">{["good","fair","poor","lost"].map((value) => <option key={value}>{value}</option>)}</select></label>}
           {mode === "extend" && <label className="block text-sm">Additional days<input type="number" min={1} max={settings?.extensionDays ?? 1} value={days} onChange={(event) => setDays(event.target.value)} required className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2" /><span className="text-xs text-neutral">Maximum {settings?.extensionDays ?? 0} days; {active?.extensions ?? 0}/{settings?.maxExtensions ?? 0} extensions used.</span></label>}
           {mode === "lost" && <label className="block text-sm">Replacement cost (optional)<input type="number" min={0} value={replacementCost} onChange={(event) => setReplacementCost(event.target.value)} className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2" /></label>}
-          <div className="flex justify-end"><Button type="submit">Confirm</Button></div>
+          <div className="flex justify-end"><Button type="submit" disabled={actionMutation.isPending}>{actionMutation.isPending ? "Saving..." : "Confirm"}</Button></div>
         </form>
       </Modal>
     </div>
