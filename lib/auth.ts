@@ -3,6 +3,7 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin } from "better-auth/plugins";
+import { adminAc, userAc } from "better-auth/plugins/admin/access";
 
 import { prisma } from "@/lib/prisma";
 import { getEnv } from "@/lib/env";
@@ -13,7 +14,17 @@ const env = getEnv();
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   disabledPaths: ["/sign-up/email"],
-  plugins: [admin({ defaultRole: "STUDENT", adminRoles: ["ADMIN"] })],
+  plugins: [
+    admin({
+      defaultRole: "STUDENT",
+      adminRoles: ["ADMIN"],
+      roles: {
+        ADMIN: adminAc,
+        EMPLOYEE: userAc,
+        STUDENT: userAc,
+      },
+    }),
+  ],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
