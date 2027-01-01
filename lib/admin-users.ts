@@ -65,5 +65,12 @@ export async function createAccountWithTemporaryPassword(input: {
     `Temporary password: ${temporaryPassword}\nSign in and change your password.`,
   );
 
+  await auth.api.sendVerificationEmail({
+    body: {
+      email: input.email,
+      callbackURL: "/sign-in",
+    },
+  });
+
   return user;
 }

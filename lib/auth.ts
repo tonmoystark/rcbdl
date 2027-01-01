@@ -33,6 +33,7 @@ export const auth = betterAuth({
     },
   },
   emailVerification: {
+    sendOnSignIn: true,
     sendVerificationEmail: async ({ user, url }) => {
       await sendEmail("credentials", user.email, `Verify your email: ${url}`);
     },
