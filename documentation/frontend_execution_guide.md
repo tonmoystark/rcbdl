@@ -1,7 +1,7 @@
 # Frontend Execution & Implementation Guide
 **Project:** Bangla Department Library, Rajshahi College  
 **Prerequisite Status:** Backend API & `proxy.ts` complete; `FRONTEND_PRD.md` approved  
-**Target Architecture:** Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, Better-Auth React Client, Zod  
+**Target Architecture:** Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, Better-Auth React Client, Zod, TanStack Query, Zustand  
 **Companion Docs:** [FRONTEND_PRD.md](./FRONTEND_PRD.md), [BACKEND_PRD.md](./BACKEND_PRD.md), [BACKEND_EXECUTION_GUIDE.md](./BACKEND_EXECUTION_GUIDE.md)
 
 ---
@@ -35,6 +35,10 @@ Resolve the integration items noted in `FRONTEND_PRD.md` Section 8 before buildi
   - Add paginated `GET /api/admin/employees` (`ADMIN` only) returning `EmployeeProfile` + `User` (`id`, `name`, `email`, `status`, `banned`, `createdAt`) if `/admin/employees` includes an employee management table.
 - [x] **UI Dependencies (`package.json`):**
   - Install icon library (e.g. `lucide-react`) and chart library if desired (e.g. `recharts` or lightweight SVG charts) before starting Layer 3.
+- [x] **Server & Client State Dependencies (`package.json`):**
+  - Install `@tanstack/react-query` for API server-state caching, background refetching, loading/error states, mutations, and invalidation.
+  - Install `zustand` for small, explicit global client-only state that must be shared across components.
+  - Both libraries are now application dependencies and will be wired during frontend implementation.
 - [x] **Next.js 16 Docs Check:**
   - Review `node_modules/next/dist/docs/` for Next.js 16 conventions (async `searchParams` / `params` in Server Components, `proxy.ts` behavior) before writing layouts and pages.
 
@@ -74,6 +78,15 @@ Create these modules before building any pages:
   - Academic year labels (`1st Year`, `2nd Year`, `3rd Year`, `4th Year`).
   - Strict ISO 8601 string serializer (`date.toISOString()`) for endpoints validated by `isoDateSchema`.
 - [x] **`lib/navigation.ts`** — Role-specific sidebar navigation definitions for `STUDENT`, `EMPLOYEE`, and `ADMIN`.
+- [ ] **TanStack Query infrastructure** — Add a shared `QueryClient` and `QueryClientProvider` at the appropriate client boundary, then centralize query-key factories in `lib/query-keys.ts` or an equivalent module.
+  - Use `useQuery` for API reads and `useMutation` for API writes.
+  - Use `apiFetch` from `lib/api-client.ts` as the request layer inside query/mutation functions.
+  - Use typed query keys and narrow invalidation for the affected resource(s), rather than refreshing the whole application.
+  - Preserve URL-synced filters and pagination as query variables; do not duplicate those values as Zustand state.
+- [ ] **Zustand client-state infrastructure** — Add stores only for shared client-only state, such as transient modal/drawer state or a multi-step workflow that must survive component boundaries.
+  - Keep server data, API cache, auth/session state, and URL state out of Zustand.
+  - Prefer small stores and selector hooks; avoid storing derived values that TanStack Query already provides.
+  - Do not use Zustand as a replacement for React context, component-local state, or Next.js `searchParams` where those are the better fit.
 
 ### Phase 3: Shared UI Kit & App Shell (`components/`)
 
@@ -223,6 +236,8 @@ Create `app/(portals)/admin/layout.tsx` calling `requireRole("ADMIN")` wrapped i
 - [x] **Always guard destructive and policy-sensitive actions:** Confirmation dialogs for delete, suspend, reject, cancel, mark-lost, force-return, waive, promote, and typed confirmation + dry run for purge.
 - [x] **Keep Bangla text readable:** Test long Bangla book titles and author names in cards, tables, and narrow mobile viewports (`line-clamp`, `break-words`, proper line-height).
 - [x] **Refresh server state after mutations:** Revalidate/refetch tables and summary cards after every `POST`, `PATCH`, or `DELETE`.
+- [ ] **Use TanStack Query for server state:** Mutations must invalidate or update the relevant queries and active KPI/table summaries. Do not introduce a second server-data cache in Zustand.
+- [ ] **Use Zustand only for shared client state:** Transient UI state may be stored in Zustand when multiple component boundaries need it. Keep API responses, sessions, table filters, pagination, and URL state with TanStack Query, Better-Auth, or Next.js respectively.
 
 ---
 

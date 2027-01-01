@@ -1,7 +1,7 @@
 # Frontend PRD — Bangla Department Library, Rajshahi College
 
 **Version:** 1.0  
-**Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Better-Auth React Client, Zod  
+**Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Better-Auth React Client, Zod, TanStack Query, Zustand  
 **Scope:** Frontend application (routing, role-based shells, pages, forms, data visualization, API integration, error/loading states, accessibility)  
 **Companion Docs:** [BACKEND_PRD.md](./BACKEND_PRD.md), [BACKEND_EXECUTION_GUIDE.md](./BACKEND_EXECUTION_GUIDE.md)
 
@@ -383,8 +383,17 @@ app/
   - Displays user-friendly error banners for `POLICY_VIOLATION` (422) and `CONFLICT` (409).
 
 ### 6.3 State, Caching & URL Sync
+- **TanStack Query (Server State):** Use `@tanstack/react-query` for API reads, mutation lifecycle, loading/error states, deduplication, caching, background refetching, and optimistic or invalidation-based updates.
+  - Wrap the client application with a shared `QueryClientProvider`.
+  - Use typed, centralized query-key factories for resources such as books, requests, loans, fines, notifications, students, and analytics.
+  - Use `apiFetch<T>` as the query/mutation transport layer.
+  - After successful writes, invalidate or update only the affected query scopes; refresh dashboard counters and all visible dependent lists as needed.
+- **Zustand (Shared Client State):** Use Zustand only for shared, transient client-only state that cannot sensibly remain in a single component, such as open/closed UI state shared across distant components or a multi-step client workflow.
+  - Keep server data/API responses, auth/session state, table filters, pagination, and URL state outside Zustand.
+  - Use small stores and selectors; do not create a second cache or copy of TanStack Query data.
+- **State Ownership:** Component-local React state is for isolated UI/form state. Next.js URL state owns deep-linkable filters and pagination. Better-Auth owns authentication state. TanStack Query owns server state. Zustand owns only explicitly shared transient client state.
 - **Filterable Lists:** Sync search, status, year, session, and `page` query params with Next.js URL `searchParams` so browser back/forward and deep links (e.g., `/employee/requests?status=PENDING`) work out of the box.
-- **Mutations:** Trigger `router.refresh()` or refetch active queries immediately after mutations (`approve`, `reject`, `return`, `pay`, `waive`, `suspend`, etc.) so KPI counters and tables never display stale counts.
+- **Mutations:** Invalidate or update active TanStack Query resources immediately after mutations (`approve`, `reject`, `return`, `pay`, `waive`, `suspend`, etc.) so KPI counters and tables never display stale counts. Use `router.refresh()` only where Server Component rendering must also be refreshed.
 - **Server-Sent Dates:** Format ISO timestamps in `Asia/Dhaka` (`UTC+6`) or user local timezone consistently, and send strict ISO 8601 strings with offset (`new Date().toISOString()`) for endpoints validated with `isoDateSchema` (`z.string().datetime({ offset: true })`).
 
 ---
