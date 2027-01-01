@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { prisma } from "@/lib/prisma";
 import { requireCronSecret } from "@/lib/cron-auth";
 import { apiErrorResponse } from "@/lib/api-errors";
@@ -6,7 +8,7 @@ import { sendEmail } from "@/lib/email";
 
 export async function GET(request: Request) {
   try {
-    requireCronSecret(request);
+    await requireCronSecret(request);
     const overdueLoans = await prisma.loan.findMany({
       where: { status: "OVERDUE" },
       include: { student: { include: { user: true } }, book: true },

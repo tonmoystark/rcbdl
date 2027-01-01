@@ -8,6 +8,7 @@ export const librarySettingsSchema = z.object({
   gracePeriodDays: z.number().int().nonnegative(),
   maxExtensions: z.number().int().nonnegative(),
   extensionDays: z.number().int().positive(),
+  lostBookFine: z.number().nonnegative(),
 });
 
 export const updateLibrarySettingsSchema = librarySettingsSchema.partial().refine(

@@ -1,8 +1,11 @@
+export const dynamic = "force-dynamic";
+
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
 import { apiError, apiErrorResponse } from "@/lib/api-errors";
 import { logAudit } from "@/lib/audit";
 import { sendEmail } from "@/lib/email";
+import { notify } from "@/lib/notifications";
 import { promotionExecuteSchema } from "@/lib/validations/promotion.schema";
 
 export async function POST(request: Request) {
@@ -88,11 +91,19 @@ export async function POST(request: Request) {
 
     await Promise.all(
       result.eligible.map((student) =>
-        sendEmail(
-          "account-promoted",
-          student.user.email,
-          "Your library account was promoted.",
-        ).catch((error) => console.error("Failed to send promotion email", error)),
+        Promise.all([
+          notify(
+            student.user.id,
+            "ACCOUNT_PROMOTED",
+            "Account promoted",
+            "Your library account was promoted.",
+          ),
+          sendEmail(
+            "account-promoted",
+            student.user.email,
+            "Your library account was promoted.",
+          ).catch((error) => console.error("Failed to send promotion email", error)),
+        ]),
       ),
     );
 

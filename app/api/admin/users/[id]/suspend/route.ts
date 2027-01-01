@@ -1,9 +1,12 @@
+export const dynamic = "force-dynamic";
+
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
-import { apiError, apiErrorResponse } from "@/lib/api-errors";
+import { apiErrorResponse } from "@/lib/api-errors";
 import { logAudit } from "@/lib/audit";
 import { sendEmail } from "@/lib/email";
 import { userIdSchema } from "@/lib/validations/user.schema";
+import { notify } from "@/lib/notifications";
 
 export async function POST(
   _request: Request,
@@ -22,6 +25,12 @@ export async function POST(
       data: { status: "SUSPENDED" },
     });
     await logAudit(session.user.id, "USER_SUSPEND", "User", id, null);
+    await notify(
+      user.id,
+      "ACCOUNT_SUSPENDED",
+      "Account suspended",
+      "Your library account was suspended.",
+    );
     await sendEmail("account-suspended", user.email, "Your library account was suspended.");
 
     return Response.json(user);

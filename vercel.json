@@ -1,0 +1,16 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/reminders",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/expire-requests",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/overdue-fines",
+      "schedule": "0 9 * * *"
+    }
+  ]
+}

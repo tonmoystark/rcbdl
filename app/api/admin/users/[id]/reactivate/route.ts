@@ -1,6 +1,8 @@
+export const dynamic = "force-dynamic";
+
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
-import { apiError, apiErrorResponse } from "@/lib/api-errors";
+import { apiErrorResponse } from "@/lib/api-errors";
 import { logAudit } from "@/lib/audit";
 import { userIdSchema } from "@/lib/validations/user.schema";
 

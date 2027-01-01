@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
+import { headers } from "next/headers";
 
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -20,6 +21,7 @@ export async function createAccountWithTemporaryPassword(input: {
 }) {
   const temporaryPassword = randomBytes(18).toString("base64url");
   const result = await auth.api.createUser({
+    headers: await headers(),
     body: {
       name: input.name,
       email: input.email,

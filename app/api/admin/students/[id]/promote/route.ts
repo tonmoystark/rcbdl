@@ -1,8 +1,11 @@
+export const dynamic = "force-dynamic";
+
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
 import { apiError, apiErrorResponse } from "@/lib/api-errors";
 import { logAudit } from "@/lib/audit";
 import { sendEmail } from "@/lib/email";
+import { notify } from "@/lib/notifications";
 import { userIdSchema } from "@/lib/validations/user.schema";
 
 export async function POST(
@@ -43,6 +46,12 @@ export async function POST(
       return profile;
     });
 
+    await notify(
+      student.user.id,
+      "ACCOUNT_PROMOTED",
+      "Account promoted",
+      "Your library account was promoted.",
+    );
     await sendEmail(
       "account-promoted",
       student.user.email,

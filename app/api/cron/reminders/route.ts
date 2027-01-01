@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { prisma } from "@/lib/prisma";
 import { requireCronSecret } from "@/lib/cron-auth";
 import { apiErrorResponse } from "@/lib/api-errors";
@@ -8,7 +10,7 @@ const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
 export async function GET(request: Request) {
   try {
-    requireCronSecret(request);
+    await requireCronSecret(request);
     const now = new Date();
     const dueSoonStart = new Date(now.getTime() + 3 * millisecondsPerDay);
     const dueSoonEnd = new Date(dueSoonStart.getTime() + millisecondsPerDay);

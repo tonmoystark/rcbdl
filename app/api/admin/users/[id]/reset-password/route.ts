@@ -1,4 +1,7 @@
+export const dynamic = "force-dynamic";
+
 import { randomBytes } from "node:crypto";
+import { headers } from "next/headers";
 
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
@@ -20,6 +23,7 @@ export async function POST(
 
     const password = randomBytes(18).toString("base64url");
     await auth.api.setUserPassword({
+      headers: await headers(),
       body: { userId: id, newPassword: password },
     });
     await prisma.user.update({

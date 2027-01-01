@@ -1,9 +1,13 @@
+export const dynamic = "force-dynamic";
+
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
 import { apiError, apiErrorResponse } from "@/lib/api-errors";
 import { logAudit } from "@/lib/audit";
 import { getLibrarySettings } from "@/lib/library-settings";
 import { calculateOverdueFine } from "@/lib/loan-policy";
+import { notify } from "@/lib/notifications";
+import { sendEmail } from "@/lib/email";
 import { loanIdSchema, returnLoanSchema } from "@/lib/validations/loan.schema";
 
 export async function POST(
@@ -77,6 +81,26 @@ export async function POST(
 
       return { loan: updatedLoan, fine };
     });
+
+    if (result.fine) {
+      const student = await prisma.studentProfile.findUnique({
+        where: { id: result.loan.studentId },
+        select: { userId: true, user: { select: { email: true } } },
+      });
+      if (student) {
+        await notify(
+          student.userId,
+          "FINE_ISSUED",
+          "Fine issued",
+          `A fine of ${result.fine.amount} was issued for this return.`,
+        );
+        await sendEmail(
+          "fine-issued",
+          student.user.email,
+          `A fine of ${result.fine.amount} was issued.`,
+        ).catch((error) => console.error("Failed to send fine email", error));
+      }
+    }
 
     return Response.json(result);
   } catch (error) {

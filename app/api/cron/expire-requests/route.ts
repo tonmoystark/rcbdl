@@ -1,10 +1,12 @@
+export const dynamic = "force-dynamic";
+
 import { prisma } from "@/lib/prisma";
 import { requireCronSecret } from "@/lib/cron-auth";
 import { apiErrorResponse } from "@/lib/api-errors";
 
 export async function GET(request: Request) {
   try {
-    requireCronSecret(request);
+    await requireCronSecret(request);
     const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     const result = await prisma.borrowRequest.updateMany({
       where: {

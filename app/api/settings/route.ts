@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { getLibrarySettings } from "@/lib/library-settings";
 import { requireRole } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";

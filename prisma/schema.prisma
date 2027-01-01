@@ -360,6 +360,7 @@ model LibrarySettings {
   gracePeriodDays    Int      @default(1)
   maxExtensions      Int      @default(1)
   extensionDays      Int      @default(7)
+  lostBookFine       Decimal  @default(100) @db.Decimal(10, 2)
   updatedAt          DateTime @updatedAt
 }
 

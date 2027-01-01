@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
 import { apiError, apiErrorResponse } from "@/lib/api-errors";
@@ -42,6 +44,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     }
 
     const { copies: _copies, ...bookUpdate } = parsed.data;
+    void _copies;
     const book = await prisma.$transaction(async (tx) => {
       const updated = await tx.book.update({
         where: { id },
