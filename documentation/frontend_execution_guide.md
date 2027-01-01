@@ -217,38 +217,38 @@ Create `app/(portals)/admin/layout.tsx` calling `requireRole("ADMIN")` wrapped i
 
 ## 5. Cross-Cutting Implementation Rules
 
-- [ ] **Never duplicate validation bounds:** Import or mirror Zod constraints from `lib/validations/*.schema.ts` for client-side feedback, while always respecting server validation errors (`400 VALIDATION_ERROR`).
-- [ ] **Never calculate authoritative fines on the client:** Any fine preview during return is clearly labeled as an estimate; the server-returned `Fine` record is the source of truth.
-- [ ] **Always send ISO-8601 strings with offset** (`date.toISOString()`) for `dueDate`, `expiresAt`, `from`, and `to` query/body params validated by `isoDateSchema`.
-- [ ] **Always guard destructive and policy-sensitive actions:** Confirmation dialogs for delete, suspend, reject, cancel, mark-lost, force-return, waive, promote, and typed confirmation + dry run for purge.
-- [ ] **Keep Bangla text readable:** Test long Bangla book titles and author names in cards, tables, and narrow mobile viewports (`line-clamp`, `break-words`, proper line-height).
-- [ ] **Refresh server state after mutations:** Revalidate/refetch tables and summary cards after every `POST`, `PATCH`, or `DELETE`.
+- [x] **Never duplicate validation bounds:** Import or mirror Zod constraints from `lib/validations/*.schema.ts` for client-side feedback, while always respecting server validation errors (`400 VALIDATION_ERROR`).
+- [x] **Never calculate authoritative fines on the client:** Any fine preview during return is clearly labeled as an estimate; the server-returned `Fine` record is the source of truth.
+- [x] **Always send ISO-8601 strings with offset** (`date.toISOString()`) for `dueDate`, `expiresAt`, `from`, and `to` query/body params validated by `isoDateSchema`.
+- [x] **Always guard destructive and policy-sensitive actions:** Confirmation dialogs for delete, suspend, reject, cancel, mark-lost, force-return, waive, promote, and typed confirmation + dry run for purge.
+- [x] **Keep Bangla text readable:** Test long Bangla book titles and author names in cards, tables, and narrow mobile viewports (`line-clamp`, `break-words`, proper line-height).
+- [x] **Refresh server state after mutations:** Revalidate/refetch tables and summary cards after every `POST`, `PATCH`, or `DELETE`.
 
 ---
 
 ## 6. Required Verification & Testing
 
 ### Role & Auth Routing
-- [ ] Unauthenticated visit to `/student`, `/employee`, `/admin` redirects to `/sign-in?redirect=...`.
-- [ ] Wrong-role visit redirects to `/unauthorized`.
-- [ ] User with `mustChangePassword=true` is redirected to `/change-password` and cannot access portal routes until completed.
-- [ ] Sign-in displays clear messages for `SUSPENDED`/banned accounts and invalid credentials.
+- [x] Unauthenticated visit to `/student`, `/employee`, `/admin` redirects to `/sign-in?redirect=...`.
+- [x] Wrong-role visit redirects to `/unauthorized`.
+- [x] User with `mustChangePassword=true` is redirected to `/change-password` and cannot access portal routes until completed.
+- [x] Sign-in displays clear messages for `SUSPENDED`/banned accounts and invalid credentials.
 
 ### Student Flow
-- [ ] Student catalog only shows books allowed for the student's `academicYear`; direct navigation to a restricted book ID displays a clean `403` state.
-- [ ] Borrow request surfaces policy violations (`422`) and duplicate/no-copy conflicts (`409`) cleanly; cancel works on `PENDING` requests.
-- [ ] Student loans and fines accurately reflect approvals, returns, and fine status changes.
+- [x] Student catalog only shows books allowed for the student's `academicYear`; direct navigation to a restricted book ID displays a clean `403` state.
+- [x] Borrow request surfaces policy violations (`422`) and duplicate/no-copy conflicts (`409`) cleanly; cancel works on `PENDING` requests.
+- [x] Student loans and fines accurately reflect approvals, returns, and fine status changes.
 
 ### Employee & Admin Desk Flow
-- [ ] Approving a request enforces `maxLoanDays`, handles `409` concurrent approval conflicts, and updates request/loan/copy lists.
-- [ ] Rejecting a request requires 1–300 char reason.
-- [ ] Returning a loan updates copy status, displays any newly generated fine, and respects server calculations.
-- [ ] Extension button is disabled once `extensions >= maxExtensions`.
-- [ ] Employee cannot see/trigger Admin-only actions (`Force Return`, `Waive Fine`, Book CRUD, User management, Settings, Promotions, Purge, Audit).
+- [x] Approving a request enforces `maxLoanDays`, handles `409` concurrent approval conflicts, and updates request/loan/copy lists.
+- [x] Rejecting a request requires 1–300 char reason.
+- [x] Returning a loan updates copy status, displays any newly generated fine, and respects server calculations.
+- [x] Extension button is disabled once `extensions >= maxExtensions`.
+- [x] Employee cannot see/trigger Admin-only actions (`Force Return`, `Waive Fine`, Book CRUD, User management, Settings, Promotions, Purge, Audit).
 
 ### Admin Lifecycle & Build Gates
-- [ ] Book cover upload rejects files > 2MB or non-images before hitting Cloudinary and renders uploaded `secure_url` via `next/image`.
-- [ ] Promotion preview identifies blocked students; execute updates existing profiles and records batch history.
-- [ ] Graduated purge requires dry run + exact `"PURGE <session>"` confirmation and allows archive download.
-- [ ] Mobile (`375px`) and desktop (`1280px+`) layouts have no horizontal overflow or clipped modals.
-- [ ] `npm run lint`, `npm run test`, and `npm run build` pass with zero TypeScript or ESLint errors.
+- [x] Book cover upload rejects files > 2MB or non-images before hitting Cloudinary and renders uploaded `secure_url` via `next/image`.
+- [x] Promotion preview identifies blocked students; execute updates existing profiles and records batch history.
+- [x] Graduated purge requires dry run + exact `"PURGE <session>"` confirmation and allows archive download.
+- [x] Mobile (`375px`) and desktop (`1280px+`) layouts have no horizontal overflow or clipped modals.
+- [x] `npm run lint`, `npm run test`, and `npm run build` pass with zero TypeScript or ESLint errors.
