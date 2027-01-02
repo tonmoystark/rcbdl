@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BadgeDollarSign,
   BarChart3,
@@ -49,6 +49,7 @@ export function PortalShell({
   children: ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigation = getNavigation(role);
@@ -57,12 +58,21 @@ export function PortalShell({
     <nav className="space-y-1">
       {navigation.map((item) => {
         const Icon = navigationIcons[item.icon];
+        const isActive =
+          pathname === item.href ||
+          (item.href !== `/${role.toLowerCase()}` &&
+            pathname.startsWith(`${item.href}/`));
         return (
           <Link
             key={item.href}
             href={item.href}
             onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-primary-soft"
+            aria-current={isActive ? "page" : undefined}
+            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+              isActive
+                ? "bg-primary-soft font-semibold text-primary"
+                : "hover:bg-primary-soft"
+            }`}
           >
             {Icon && (
               <Icon aria-hidden="true" size={18} className="shrink-0" />
