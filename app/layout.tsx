@@ -19,9 +19,25 @@ const notoSansBengali = Noto_Sans_Bengali({
 });
 
 export const metadata: Metadata = {
-  title: "Bangla Department Library — Rajshahi College",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+  ),
+  title: {
+    default: "Bangla Department Library — Rajshahi College",
+    template: "%s | Bangla Department Library",
+  },
   description:
     "Library management system for the Bangla Department, Rajshahi College.",
+  keywords: [
+    "Bangla Department Library",
+    "Rajshahi College",
+    "library management",
+    "books",
+  ],
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
