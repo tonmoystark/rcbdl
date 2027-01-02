@@ -8,7 +8,7 @@ export interface NavigationItem {
 
 const studentNavigation: NavigationItem[] = [
   { label: "Overview", href: "/student", icon: "layout-dashboard" },
-  { label: "Books", href: "/student/books", icon: "book-open" },
+  { label: "Books", href: "/student/catalog", icon: "book-open" },
   { label: "Requests", href: "/student/requests", icon: "clipboard-list" },
   { label: "Loans", href: "/student/loans", icon: "book-marked" },
   { label: "Fines", href: "/student/fines", icon: "badge-dollar-sign" },

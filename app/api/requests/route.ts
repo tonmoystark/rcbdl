@@ -4,8 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
 import { apiError, apiErrorResponse } from "@/lib/api-errors";
 import { logAudit } from "@/lib/audit";
-import { getLibrarySettings } from "@/lib/library-settings";
-import { getActiveLoanCount, getUnpaidFineTotal } from "@/lib/prisma-helpers";
 import {
   createBorrowRequestSchema,
   requestListSchema,
@@ -74,9 +72,21 @@ export async function POST(request: Request) {
       }
 
       const [settings, activeLoans, unpaidFineTotal, duplicate] = await Promise.all([
-        getLibrarySettings(),
-        getActiveLoanCount(student.id),
-        getUnpaidFineTotal(student.id),
+        tx.librarySettings.upsert({
+          where: { id: 1 },
+          update: {},
+          create: { id: 1 },
+        }),
+        tx.loan.count({
+          where: {
+            studentId: student.id,
+            status: { in: ["ACTIVE", "OVERDUE"] },
+          },
+        }),
+        tx.fine.aggregate({
+          where: { studentId: student.id, status: "UNPAID" },
+          _sum: { amount: true },
+        }),
         tx.borrowRequest.findFirst({
           where: {
             studentId: student.id,
@@ -90,7 +100,11 @@ export async function POST(request: Request) {
       if (activeLoans >= loanLimit) {
         throw apiError("POLICY_VIOLATION", "Active loan limit reached");
       }
-      if (unpaidFineTotal > settings.maxFineBeforeBlock) {
+      if (
+        (unpaidFineTotal._sum.amount?.greaterThan(
+          settings.maxFineBeforeBlock,
+        ) ?? false)
+      ) {
         throw apiError("POLICY_VIOLATION", "Unpaid fine limit reached");
       }
       if (book.copies.length === 0) {
