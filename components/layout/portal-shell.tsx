@@ -3,11 +3,41 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, LogOut, ChevronLeft } from "lucide-react";
+import {
+  BadgeDollarSign,
+  BarChart3,
+  Bell,
+  BookCheck,
+  BookMarked,
+  BookOpen,
+  ChevronLeft,
+  ClipboardList,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Settings,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 import { getNavigation, type PortalRole } from "@/lib/navigation";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Drawer } from "@/components/ui/drawer";
+
+const navigationIcons: Record<string, LucideIcon> = {
+  "layout-dashboard": LayoutDashboard,
+  "book-open": BookOpen,
+  "clipboard-list": ClipboardList,
+  "book-marked": BookMarked,
+  "badge-dollar-sign": BadgeDollarSign,
+  bell: Bell,
+  "book-check": BookCheck,
+  users: Users,
+  "graduation-cap": GraduationCap,
+  "chart-no-axes-combined": BarChart3,
+  settings: Settings,
+};
 
 export function PortalShell({
   role,
@@ -25,12 +55,22 @@ export function PortalShell({
 
   const nav = (
     <nav className="space-y-1">
-      {navigation.map((item) => (
-        <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-primary-soft">
-          <span aria-hidden="true" className="size-5 rounded bg-primary-soft" />
-          {!collapsed && item.label}
-        </Link>
-      ))}
+      {navigation.map((item) => {
+        const Icon = navigationIcons[item.icon];
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={() => setMobileOpen(false)}
+            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-primary-soft"
+          >
+            {Icon && (
+              <Icon aria-hidden="true" size={18} className="shrink-0" />
+            )}
+            {!collapsed && item.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 
